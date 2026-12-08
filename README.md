@@ -50,17 +50,28 @@ El admin de la UI usa sesión firmada (no token público en el browser).
 5. Ver confirmación en `/orders/[orderNumber]`.
 6. (Opcional) Admin → Importar CSV de ejemplo: [`docs/samples/catalog-sample.csv`](docs/samples/catalog-sample.csv).
 
+## CI / testing
+
+- Unit (sin Postgres): `pnpm --filter @e-fruit/api test` y `pnpm --filter @e-fruit/shared test`.
+- Integración API (FIFO/checkout): requiere `RUN_INTEGRATION=1` y `DATABASE_URL` apuntando a Postgres migrado:
+
+```bash
+# Postgres local arriba + migrate aplicado
+# PowerShell: $env:RUN_INTEGRATION=1
+RUN_INTEGRATION=1 pnpm --filter @e-fruit/api test:integration
+```
+
+CI (GitHub Actions) levanta Postgres 16, aplica `prisma migrate deploy`, corre unit + integración. E2E no está en CI.
+
 ## E2E (local, no CI)
 
-Playwright smoke en `apps/web`: se **omite** si `GET /health` no responde (no requiere Postgres en CI).
+Playwright smoke en `apps/web`: se **omite** si `GET /health` no responde.
 
 ```bash
 pnpm --filter @e-fruit/web test:e2e:install
 # Con `pnpm dev` en marcha:
 pnpm test:e2e
 ```
-
-CI sigue con typecheck / lint / unit tests de API y shared (sin E2E).
 
 ## Documentación
 

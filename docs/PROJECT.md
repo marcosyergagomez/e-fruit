@@ -66,7 +66,7 @@ Phase 2 RAG → API (read) + DB
 
 Monorepo, lint/format, CI básico, Prisma schema, seed, `.env.example`, README orientado a reclutadores.
 
-**Estado:** scaffold listo (`apps/web`, `apps/api`, `packages/db`, `packages/shared`). Migración inicial y seed preparados; falta aplicar contra PostgreSQL local/demo.
+**Estado:** scaffold listo (`apps/web`, `apps/api`, `packages/db`, `packages/shared`). Migraciones y seed listos; aplicación local documentada en README (`pnpm db:generate` → `pnpm db:migrate` → `pnpm db:seed`). Ver `docs/integrations/postgresql.md`.
 
 ### Fase 1A — Catálogo y admin
 
@@ -84,7 +84,7 @@ Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; 
 
 E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación); deploy demo.
 
-**Estado:** implementado en local — seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory en `POST /checkout`, `POST /cart/items` y `POST /admin/catalog/import`, `guestEmail` con Zod email, nav tienda consistente, smoke Playwright en `apps/web` (skip si API unhealthy; no en CI). CSV muestra en `docs/samples/catalog-sample.csv`. Deploy demo público pendiente.
+**Estado:** implementado en local — seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory en `POST /checkout`, `POST /cart/items` y `POST /admin/catalog/import`, `guestEmail` con Zod email, nav tienda consistente, smoke Playwright en `apps/web` (skip si API unhealthy; no en CI). CI corre unit tests + tests de integración API con Postgres (FIFO/checkout; `RUN_INTEGRATION=1`). CSV muestra en `docs/samples/catalog-sample.csv`. Deploy demo público pendiente.
 
 ### Fase 2 — Agente IA
 
@@ -124,4 +124,4 @@ Pasarela real, multi-almacén, suscripciones, app móvil nativa, multi-tenant Sa
 - [AGENTS.md](../AGENTS.md) — reglas globales para agentes
 - [apps/api/AGENTS.md](../apps/api/AGENTS.md) — backend
 - [apps/web/AGENTS.md](../apps/web/AGENTS.md) — frontend
-- `docs/integrations/` — análisis por integración externa
+- `docs/integrations/` — análisis por integración externa ([PostgreSQL](integrations/postgresql.md), [Unsplash](integrations/unsplash.md))

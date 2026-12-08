@@ -8,6 +8,21 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: efruit
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/efruit?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -21,13 +36,18 @@ jobs:
       - run: pnpm --filter @e-fruit/shared build
       - name: Generate Prisma client
         working-directory: packages/db
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/efruit?schema=public
         run: pnpm generate
+      - name: Migrate database
+        working-directory: packages/db
+        run: pnpm exec prisma migrate deploy
       - run: pnpm -r typecheck
       - run: pnpm --filter @e-fruit/web lint
       - run: pnpm --filter @e-fruit/api lint
       - run: pnpm --filter @e-fruit/shared lint
-      # Unit tests only (no Postgres). Playwright E2E is local-only via `pnpm test:e2e`.
+      # Unit tests (no DB). Playwright E2E remains local-only via `pnpm test:e2e`.
       - run: pnpm --filter @e-fruit/api test
       - run: pnpm --filter @e-fruit/shared test
+      - name: API integration tests
+        run: pnpm --filter @e-fruit/api test:integration
+        env:
+          RUN_INTEGRATION: '1'
