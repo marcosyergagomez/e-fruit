@@ -35,7 +35,8 @@ test.describe('storefront smoke', () => {
     await expect(page.getByRole('heading', { name: 'e-fruit' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navegación de tienda' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Ver catálogo' }).click();
+    // Hero CTA only — footer also has "Ver catálogo" (Playwright strict mode).
+    await page.locator('section').getByRole('link', { name: 'Ver catálogo' }).click();
     await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
   });
 
@@ -62,12 +63,13 @@ test.describe('storefront smoke', () => {
       test.skip(true, 'First catalog product has no sellable stock');
     }
     await addButton.click();
-    await page.getByRole('button', { name: 'Ver cesta' }).click();
+    // Toast CTA (nav cart is a link with money total).
+    await page.getByRole('status').getByRole('link', { name: 'Ver cesta' }).click();
     await expect(page.getByRole('heading', { name: 'Cesta' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Ir al checkout' }).click();
+    await page.getByRole('link', { name: 'Ir al checkout' }).first().click();
     await page.getByLabel('Email (invitado)').fill('e2e@example.com');
-    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
+    await page.getByRole('button', { name: 'Confirmar pedido' }).first().click();
     await expect(page.getByRole('heading', { name: /Pedido EF-/ })).toBeVisible({
       timeout: 15_000,
     });
