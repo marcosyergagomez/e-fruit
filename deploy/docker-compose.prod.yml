@@ -25,7 +25,7 @@ services:
 
   migrate:
     build:
-      context: .
+      context: ..
       dockerfile: apps/api/Dockerfile
       target: migrate
     environment:
@@ -39,7 +39,7 @@ services:
 
   api:
     build:
-      context: .
+      context: ..
       dockerfile: apps/api/Dockerfile
     restart: unless-stopped
     environment:
@@ -58,7 +58,7 @@ services:
 
   web:
     build:
-      context: .
+      context: ..
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: https://marcosyergagomez.com/efruit/api
