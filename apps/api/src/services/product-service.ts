@@ -19,11 +19,13 @@ export type ProductDto = {
   id: string;
   sku: string;
   name: string;
+  nameEn: string | null;
   slug: string;
   description: string | null;
+  descriptionEn: string | null;
   imageUrl: string | null;
   categoryId: string | null;
-  category: { id: string; name: string; slug: string } | null;
+  category: { id: string; name: string; nameEn: string | null; slug: string } | null;
   saleMode: ProductWithLots['saleMode'];
   unitLabel: string;
   priceCents: number;
@@ -72,8 +74,10 @@ function toDto(product: ProductWithLots): ProductDto {
     id: product.id,
     sku: product.sku,
     name: product.name,
+    nameEn: product.nameEn,
     slug: product.slug,
     description: product.description,
+    descriptionEn: product.descriptionEn,
     imageUrl: product.imageUrl,
     categoryId: product.categoryId,
     category: product.category,
@@ -195,8 +199,10 @@ export class ProductService {
     const created = await productRepository.create({
       sku: input.sku,
       name: input.name,
+      nameEn: input.nameEn,
       slug: input.slug,
       description: input.description,
+      descriptionEn: input.descriptionEn ?? null,
       imageUrl: input.imageUrl ?? null,
       saleMode: input.saleMode,
       unitLabel: input.unitLabel,
@@ -242,8 +248,10 @@ export class ProductService {
     await productRepository.update(id, {
       ...(input.sku !== undefined ? { sku: input.sku } : {}),
       ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.nameEn !== undefined ? { nameEn: input.nameEn } : {}),
       ...(input.slug !== undefined ? { slug: input.slug } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.descriptionEn !== undefined ? { descriptionEn: input.descriptionEn } : {}),
       ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
       ...(input.saleMode !== undefined ? { saleMode: input.saleMode } : {}),
       ...(input.unitLabel !== undefined ? { unitLabel: input.unitLabel } : {}),

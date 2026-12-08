@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { PrismaClient, ProductStatus, UserRole } from '@prisma/client';
+import { categoryNameEn, productI18n } from './seed-i18n.js';
 import { seedCategories, seedProducts } from './seed-products.js';
 
 const prisma = new PrismaClient();
@@ -40,10 +41,11 @@ async function main() {
 
   const categoryIds = new Map();
   for (const cat of seedCategories) {
+    const nameEn = categoryNameEn[cat.slug] ?? null;
     const row = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: { name: cat.name },
-      create: { name: cat.name, slug: cat.slug },
+      update: { name: cat.name, nameEn },
+      create: { name: cat.name, nameEn, slug: cat.slug },
     });
     categoryIds.set(cat.slug, row.id);
   }
@@ -56,10 +58,17 @@ async function main() {
       throw new Error(`Missing category for ${product.sku}`);
     }
 
+    const i18n = productI18n[product.sku];
+    if (!i18n) {
+      throw new Error(`Missing English copy for ${product.sku}`);
+    }
+
     const data = {
       name: product.name,
+      nameEn: i18n.nameEn,
       slug: product.slug,
       description: product.description,
+      descriptionEn: i18n.descriptionEn,
       imageUrl: product.imageUrl,
       categoryId,
       saleMode: product.saleMode,

@@ -58,8 +58,10 @@ export default function AdminEditProductPage() {
       await api.adminUpdateProduct(product.id, {
         sku: String(form.get('sku') ?? ''),
         name: String(form.get('name') ?? ''),
+        nameEn: String(form.get('nameEn') ?? '').trim(),
         slug: String(form.get('slug') ?? ''),
         description: String(form.get('description') ?? '') || null,
+        descriptionEn: String(form.get('descriptionEn') ?? '').trim() || null,
         imageUrl: imageUrlRaw || null,
         categoryId: categoryIdRaw || null,
         saleMode: String(form.get('saleMode') ?? SaleMode.UNIT) as SaleModeType,
@@ -113,11 +115,20 @@ export default function AdminEditProductPage() {
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span>Nombre</span>
+          <span>Nombre ES</span>
           <input
             name="name"
             required
             defaultValue={product.name}
+            className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Name EN</span>
+          <input
+            name="nameEn"
+            required
+            defaultValue={product.nameEn ?? ''}
             className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
           />
         </label>
@@ -131,11 +142,20 @@ export default function AdminEditProductPage() {
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span>Descripción</span>
+          <span>Descripción ES</span>
           <textarea
             name="description"
             rows={3}
             defaultValue={product.description ?? ''}
+            className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Description EN</span>
+          <textarea
+            name="descriptionEn"
+            rows={3}
+            defaultValue={product.descriptionEn ?? ''}
             className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
           />
         </label>

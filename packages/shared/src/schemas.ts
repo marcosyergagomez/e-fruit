@@ -37,8 +37,10 @@ export const productCreateSchema = z
   .object({
     sku: z.string().min(1).max(64),
     name: z.string().min(1).max(160),
+    nameEn: z.string().min(1).max(160),
     slug: z.string().min(1).max(180),
     description: z.string().max(4000).optional(),
+    descriptionEn: z.string().max(4000).optional(),
     imageUrl: z.string().url().optional().nullable(),
     categoryId: z.string().cuid().optional().nullable(),
     saleMode: saleModeSchema,
@@ -64,8 +66,10 @@ export const productUpdateSchema = z
   .object({
     sku: z.string().min(1).max(64).optional(),
     name: z.string().min(1).max(160).optional(),
+    nameEn: z.string().min(1).max(160).optional().nullable(),
     slug: z.string().min(1).max(180).optional(),
     description: z.string().max(4000).optional().nullable(),
+    descriptionEn: z.string().max(4000).optional().nullable(),
     imageUrl: z.string().url().optional().nullable(),
     categoryId: z.string().cuid().optional().nullable(),
     saleMode: saleModeSchema.optional(),
@@ -101,6 +105,7 @@ export const productListQuerySchema = z.object({
 export const catalogSheetRowSchema = z.object({
   sku: z.string().min(1),
   name: z.string().min(1),
+  nameEn: z.string().min(1).optional(),
   category: z.string().min(1),
   saleMode: saleModeSchema,
   unitLabel: z.string().min(1),
@@ -109,8 +114,8 @@ export const catalogSheetRowSchema = z.object({
   expiresAt: sheetDateSchema.optional(),
   status: productStatusSchema.optional(),
   imageUrl: z.string().url().optional().nullable(),
+  descriptionEn: z.string().optional(),
 });
-
 export const cartItemInputSchema = z.object({
   productId: z.string().cuid(),
   quantity: quantitySchema,

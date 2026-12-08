@@ -1,21 +1,24 @@
 /**
- * Add-to-cart on product detail. Caller: catalog/[slug]/page.tsx.
- * API: POST /cart/items. User: "Aplica correcciones TODO esto" — QtyStepper + toast + sticky CTA.
+ * Add-to-cart on product detail. Caller: product-detail-view.tsx.
+ * API: POST /cart/items. User: "Use t + pickLocalized + localizeUnitLabel for stock copy - Sticky mobile CTA still works"
  */
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/components/cart-provider';
+import { useLocale } from '@/components/locale-provider';
 import { QtyStepper, formatQtyHelper } from '@/components/qty-stepper';
 import type { ProductDto } from '@/lib/api';
 import { api } from '@/lib/api';
+import { localizeUnitLabel, pickLocalized } from '@/lib/i18n';
 
 type Props = {
   product: Pick<
     ProductDto,
     | 'id'
     | 'name'
+    | 'nameEn'
     | 'minQty'
     | 'stepQty'
     | 'maxQty'
@@ -25,22 +28,21 @@ type Props = {
   >;
 };
 
-function formatStock(qty: number, unitLabel: string): string {
-  const formatted = new Intl.NumberFormat('es-ES', {
-    maximumFractionDigits: 3,
-  }).format(qty);
-  return `Quedan ~${formatted} ${unitLabel}`;
-}
-
 export function AddToCartButton({ product }: Props) {
   const router = useRouter();
   const { notifyAdded, refreshCart } = useCart();
+  const { t, locale } = useLocale();
   const [quantity, setQuantity] = useState(product.minQty);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
 
   const outOfStock = product.sellableQty <= 0;
+  const name = pickLocalized(locale, product.name, product.nameEn);
+  const unit = localizeUnitLabel(locale, product.unitLabel);
+  const stockQty = new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
+    maximumFractionDigits: 3,
+  }).format(product.sellableQty);
 
   async function onAdd() {
     setPending(true);
@@ -48,11 +50,11 @@ export function AddToCartButton({ product }: Props) {
     setOk(false);
     try {
       await api.addCartItem(product.id, quantity);
-      notifyAdded(product.name);
+      notifyAdded(name);
       await refreshCart();
       setOk(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo añadir');
+      setError(err instanceof Error ? err.message : t.errCouldNotAdd);
     } finally {
       setPending(false);
     }
@@ -62,7 +64,7 @@ export function AddToCartButton({ product }: Props) {
     <>
       <div className="mt-8 flex flex-col gap-3 pb-24 md:pb-0">
         <div className="flex flex-col gap-2">
-          <span className="text-sm text-[color:var(--muted)]">Cantidad ({product.unitLabel})</span>
+          <span className="text-sm text-[color:var(--muted)]">{t.quantityUnit(unit)}</span>
           <QtyStepper
             value={quantity}
             min={product.minQty}
@@ -75,21 +77,16 @@ export function AddToCartButton({ product }: Props) {
             }}
           />
           <span className="text-xs text-[color:var(--muted)]">
-            {formatQtyHelper(product.minQty, product.stepQty, product.unitLabel)}
+            {formatQtyHelper(product.minQty, product.stepQty, unit, t.qtyHelper, locale)}
           </span>
         </div>
 
         {!outOfStock ? (
-          <p className="text-sm text-[color:var(--muted)]">
-            {formatStock(product.sellableQty, product.unitLabel)}
-          </p>
+          <p className="text-sm text-[color:var(--muted)]">{t.remaining(stockQty, unit)}</p>
         ) : null}
 
         {product.saleMode === 'WEIGHT' ? (
-          <p className="text-sm text-[color:var(--muted)]">
-            El precio por {product.unitLabel} es fijo; el total de la línea es una estimación hasta
-            pesar el producto.
-          </p>
+          <p className="text-sm text-[color:var(--muted)]">{t.weightPriceNote(unit)}</p>
         ) : null}
 
         <div className="flex flex-wrap gap-3">
@@ -99,7 +96,7 @@ export function AddToCartButton({ product }: Props) {
             disabled={outOfStock || pending}
             className="bg-[color:var(--accent)] px-4 py-2.5 text-sm text-white disabled:opacity-50"
           >
-            {pending ? 'Añadiendo…' : 'Añadir a la cesta'}
+            {pending ? t.adding : t.addToCart}
           </button>
           {ok ? (
             <button
@@ -107,14 +104,14 @@ export function AddToCartButton({ product }: Props) {
               onClick={() => router.push('/cart')}
               className="border border-[color:var(--accent)] px-4 py-2.5 text-sm text-[color:var(--accent)]"
             >
-              Ver cesta
+              {t.viewCart}
             </button>
           ) : null}
         </div>
 
         {outOfStock ? (
           <p className="text-sm text-red-800" role="status">
-            Agotado
+            {t.outOfStock}
           </p>
         ) : null}
         {error ? (
@@ -143,7 +140,7 @@ export function AddToCartButton({ product }: Props) {
             disabled={outOfStock || pending}
             className="flex-1 bg-[color:var(--accent)] px-4 py-2.5 text-sm text-white disabled:opacity-50"
           >
-            {outOfStock ? 'Agotado' : pending ? 'Añadiendo…' : 'Añadir a la cesta'}
+            {outOfStock ? t.outOfStock : pending ? t.adding : t.addToCart}
           </button>
         </div>
       </div>

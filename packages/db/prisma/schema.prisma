@@ -65,6 +65,8 @@ model User {
 model Category {
   id        String     @id @default(cuid())
   name      String
+  /// English display name (optional; falls back to name).
+  nameEn    String?
   slug      String     @unique
   parentId  String?
   parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
@@ -78,8 +80,11 @@ model Product {
   id          String        @id @default(cuid())
   sku         String        @unique
   name        String
+  /// English display name (admin CRUD requires it for new products).
+  nameEn      String?
   slug        String        @unique
   description String?
+  descriptionEn String?
   imageUrl    String?
   categoryId  String?
   category    Category?     @relation(fields: [categoryId], references: [id])

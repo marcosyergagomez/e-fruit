@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import { CartProvider } from '@/components/cart-provider';
+import { LocaleProvider } from '@/components/locale-provider';
 import './globals.css';
 
 const display = Fraunces({
@@ -26,7 +27,9 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`${display.variable} ${sans.variable} antialiased`}>
-        <CartProvider>{children}</CartProvider>
+        <LocaleProvider>
+          <CartProvider>{children}</CartProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

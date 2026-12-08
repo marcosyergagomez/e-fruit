@@ -19,11 +19,13 @@ export type ProductDto = {
   id: string;
   sku: string;
   name: string;
+  nameEn: string | null;
   slug: string;
   description: string | null;
+  descriptionEn: string | null;
   imageUrl: string | null;
   categoryId: string | null;
-  category: { id: string; name: string; slug: string } | null;
+  category: { id: string; name: string; nameEn: string | null; slug: string } | null;
   saleMode: SaleMode;
   unitLabel: string;
   priceCents: number;
@@ -46,6 +48,7 @@ export type ProductListResponse = {
 export type CategoryDto = {
   id: string;
   name: string;
+  nameEn: string | null;
   slug: string;
   parentId: string | null;
 };
@@ -68,6 +71,7 @@ export type CartItemDto = {
     id: string;
     sku: string;
     name: string;
+    nameEn: string | null;
     slug: string;
     imageUrl: string | null;
     saleMode: SaleMode;

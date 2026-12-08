@@ -95,10 +95,13 @@ function coerceRow(raw: Record<string, string>): unknown {
   const statusRaw = raw.status?.trim();
   const expiresRaw = raw.expiresAt?.trim();
   const imageRaw = raw.imageUrl?.trim();
+  const nameEn = raw.nameEn?.trim();
+  const descriptionEn = raw.descriptionEn?.trim();
 
   return {
     sku: raw.sku,
     name: raw.name,
+    ...(nameEn ? { nameEn } : {}),
     category: raw.category,
     saleMode: raw.saleMode?.toUpperCase(),
     unitLabel: raw.unitLabel,
@@ -107,6 +110,7 @@ function coerceRow(raw: Record<string, string>): unknown {
     ...(expiresRaw ? { expiresAt: expiresRaw } : {}),
     ...(statusRaw ? { status: statusRaw.toUpperCase() } : {}),
     ...(imageRaw ? { imageUrl: imageRaw } : {}),
+    ...(descriptionEn ? { descriptionEn } : {}),
   };
 }
 
@@ -204,6 +208,8 @@ export class CatalogImportService {
       {
         sku: row.sku,
         name: row.name,
+        nameEn: row.nameEn ?? null,
+        descriptionEn: row.descriptionEn ?? null,
         slug: productSlug,
         imageUrl: row.imageUrl ?? null,
         saleMode: row.saleMode,
@@ -216,6 +222,8 @@ export class CatalogImportService {
       },
       {
         name: row.name,
+        ...(row.nameEn !== undefined ? { nameEn: row.nameEn } : {}),
+        ...(row.descriptionEn !== undefined ? { descriptionEn: row.descriptionEn } : {}),
         slug: productSlug,
         ...(row.imageUrl !== undefined ? { imageUrl: row.imageUrl } : {}),
         saleMode: row.saleMode,

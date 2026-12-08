@@ -4,6 +4,9 @@
  */
 'use client';
 
+import { useLocale } from '@/components/locale-provider';
+import type { Dictionary, Locale } from '@/lib/i18n';
+
 type Props = {
   value: number;
   min: number;
@@ -39,8 +42,10 @@ export function QtyStepper({
   max,
   disabled,
   onChange,
-  'aria-label': ariaLabel = 'Cantidad',
+  'aria-label': ariaLabelProp,
 }: Props) {
+  const { t } = useLocale();
+  const ariaLabel = ariaLabelProp ?? t.quantity;
   const maxVal = max ?? Number.POSITIVE_INFINITY;
   const canDec = !disabled && value > min;
   const canInc = !disabled && value < maxVal;
@@ -65,7 +70,7 @@ export function QtyStepper({
         type="button"
         onClick={dec}
         disabled={!canDec}
-        aria-label="Reducir cantidad"
+        aria-label={t.decreaseQty}
         className="px-3 py-2 text-sm disabled:opacity-40"
       >
         −
@@ -80,7 +85,7 @@ export function QtyStepper({
         type="button"
         onClick={inc}
         disabled={!canInc}
-        aria-label="Aumentar cantidad"
+        aria-label={t.increaseQty}
         className="px-3 py-2 text-sm disabled:opacity-40"
       >
         +
@@ -89,11 +94,17 @@ export function QtyStepper({
   );
 }
 
-/** Human qty helper: "Desde X · de X en X" (no technical "paso"). */
-export function formatQtyHelper(minQty: number, stepQty: number, unitLabel: string): string {
+/** Human qty helper: "Desde X · de X en X" (no technical "paso"); copy comes from the dictionary. */
+export function formatQtyHelper(
+  minQty: number,
+  stepQty: number,
+  unitLabel: string,
+  build: Dictionary['qtyHelper'],
+  locale: Locale = 'es',
+): string {
   const fmt = (n: number) =>
-    new Intl.NumberFormat('es-ES', {
+    new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'es-ES', {
       maximumFractionDigits: Math.max(decimalsForStep(stepQty), 0),
     }).format(n);
-  return `Desde ${fmt(minQty)} · de ${fmt(stepQty)} en ${fmt(stepQty)} ${unitLabel}`;
+  return build(fmt(minQty), fmt(stepQty), unitLabel);
 }

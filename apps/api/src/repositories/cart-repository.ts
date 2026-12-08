@@ -6,6 +6,7 @@ export type CartItemWithProduct = CartItem & {
     | 'id'
     | 'sku'
     | 'name'
+    | 'nameEn'
     | 'slug'
     | 'imageUrl'
     | 'saleMode'
@@ -30,6 +31,7 @@ const cartInclude = {
           id: true,
           sku: true,
           name: true,
+          nameEn: true,
           slug: true,
           imageUrl: true,
           saleMode: true,

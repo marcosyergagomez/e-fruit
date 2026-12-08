@@ -8,6 +8,7 @@ import { categoryRepository } from '../repositories/category-repository.js';
 export type CategoryDto = {
   id: string;
   name: string;
+  nameEn: string | null;
   slug: string;
   parentId: string | null;
   createdAt: string;
@@ -21,6 +22,7 @@ export class CategoryService {
       items: items.map((cat) => ({
         id: cat.id,
         name: cat.name,
+        nameEn: cat.nameEn,
         slug: cat.slug,
         parentId: cat.parentId,
         createdAt: cat.createdAt.toISOString(),

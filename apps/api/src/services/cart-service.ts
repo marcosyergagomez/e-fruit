@@ -24,6 +24,7 @@ export type CartProductSummary = {
   id: string;
   sku: string;
   name: string;
+  nameEn: string | null;
   slug: string;
   imageUrl: string | null;
   saleMode: string;
@@ -77,6 +78,7 @@ function toCartDto(cart: CartWithItems): CartDto {
         id: item.product.id,
         sku: item.product.sku,
         name: item.product.name,
+        nameEn: item.product.nameEn,
         slug: item.product.slug,
         imageUrl: item.product.imageUrl,
         saleMode: item.product.saleMode,

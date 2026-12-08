@@ -26,8 +26,10 @@ export default function AdminNewProductPage() {
       await api.adminCreateProduct({
         sku: String(form.get('sku') ?? ''),
         name,
+        nameEn: String(form.get('nameEn') ?? '').trim(),
         slug: String(form.get('slug') ?? '') || toSlug(name),
         description: String(form.get('description') ?? '') || undefined,
+        descriptionEn: String(form.get('descriptionEn') ?? '').trim() || undefined,
         imageUrl: imageUrl || undefined,
         saleMode,
         unitLabel: String(form.get('unitLabel') ?? (saleMode === SaleMode.WEIGHT ? 'kg' : 'ud')),
@@ -67,9 +69,17 @@ export default function AdminNewProductPage() {
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span>Nombre</span>
+          <span>Nombre ES</span>
           <input
             name="name"
+            required
+            className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Name EN</span>
+          <input
+            name="nameEn"
             required
             className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
           />
@@ -82,9 +92,17 @@ export default function AdminNewProductPage() {
           />
         </label>
         <label className="grid gap-1 text-sm">
-          <span>Descripción</span>
+          <span>Descripción ES</span>
           <textarea
             name="description"
+            rows={3}
+            className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Description EN</span>
+          <textarea
+            name="descriptionEn"
             rows={3}
             className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
           />

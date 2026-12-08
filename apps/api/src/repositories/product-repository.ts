@@ -7,7 +7,7 @@ export type ProductWithLots = Product & {
     reservedQuantity: number;
     expiresAt: Date | null;
   }>;
-  category: { id: string; name: string; slug: string } | null;
+  category: { id: string; name: string; nameEn: string | null; slug: string } | null;
 };
 
 export type ProductListFilters = {
@@ -36,6 +36,7 @@ export class ProductRepository {
     if (filters.q) {
       where.OR = [
         { name: { contains: filters.q, mode: 'insensitive' } },
+        { nameEn: { contains: filters.q, mode: 'insensitive' } },
         { sku: { contains: filters.q, mode: 'insensitive' } },
         { slug: { contains: filters.q, mode: 'insensitive' } },
       ];
@@ -45,7 +46,7 @@ export class ProductRepository {
       prisma.product.findMany({
         where,
         include: {
-          category: { select: { id: true, name: true, slug: true } },
+          category: { select: { id: true, name: true, nameEn: true, slug: true } },
           lots: {
             select: {
               id: true,
@@ -69,7 +70,7 @@ export class ProductRepository {
     return prisma.product.findUnique({
       where: { slug },
       include: {
-        category: { select: { id: true, name: true, slug: true } },
+        category: { select: { id: true, name: true, nameEn: true, slug: true } },
         lots: {
           select: {
             id: true,
@@ -86,7 +87,7 @@ export class ProductRepository {
     return prisma.product.findUnique({
       where: { id },
       include: {
-        category: { select: { id: true, name: true, slug: true } },
+        category: { select: { id: true, name: true, nameEn: true, slug: true } },
         lots: {
           select: {
             id: true,
