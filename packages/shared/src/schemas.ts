@@ -66,8 +66,9 @@ export const cartItemUpdateSchema = z.object({
   quantity: z.number().positive(),
 });
 
+/** Guest checkout requires a valid email; authenticated checkout may omit it. */
 export const checkoutBodySchema = z.object({
-  guestEmail: z.string().email().optional(),
+  guestEmail: z.string().trim().email().optional(),
 });
 
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;

@@ -1,7 +1,6 @@
 /**
  * /cart — list/qty/remove/subtotal. Callers: home, product CTA.
- * API: GET/PATCH/DELETE /cart*. Phase 1B; no secrets.
- * User: Implement Phase 1B… continue under their authorship.
+ * API: GET/PATCH/DELETE /cart*. Phase 1C; no secrets.
  */
 'use client';
 
@@ -59,35 +58,43 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
-          <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">Cesta</h1>
-        </div>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-            Catálogo
-          </Link>
-          <Link href="/" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-            Inicio
-          </Link>
-        </nav>
+      <header className="mb-8">
+        <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
+        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">Cesta</h1>
       </header>
 
-      {loading ? <p className="text-[color:var(--muted)]">Cargando…</p> : null}
-      {error ? (
-        <p className="mb-4 text-sm text-red-800" role="alert">
-          {error}
+      {loading ? (
+        <p className="text-[color:var(--muted)]" aria-live="polite">
+          Cargando cesta…
         </p>
       ) : null}
 
-      {!loading && cart && cart.items.length === 0 ? (
-        <p className="text-[color:var(--muted)]">
-          La cesta está vacía.{' '}
-          <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
+      {error ? (
+        <div className="mb-4 space-y-1" role="alert">
+          <p className="text-sm text-red-800">{error}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void load();
+            }}
+            className="text-sm text-[color:var(--accent)] underline-offset-4 hover:underline"
+          >
+            Reintentar
+          </button>
+        </div>
+      ) : null}
+
+      {!loading && !error && cart && cart.items.length === 0 ? (
+        <div className="space-y-2">
+          <p className="text-[color:var(--muted)]">La cesta está vacía.</p>
+          <Link
+            href="/catalog"
+            className="inline-block text-[color:var(--accent)] underline-offset-4 hover:underline"
+          >
             Ver catálogo
           </Link>
-        </p>
+        </div>
       ) : null}
 
       {cart && cart.items.length > 0 ? (

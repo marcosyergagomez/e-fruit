@@ -25,20 +25,21 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      <Link
-        href="/catalog"
-        className="text-sm text-[color:var(--accent)] underline-offset-4 hover:underline"
-      >
-        ← Catálogo
-      </Link>
-
-      <header className="mt-6">
+      <header>
         <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">
           {product.category?.name ?? 'Producto'}
         </p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-4xl tracking-tight">
           {product.name}
         </h1>
+        <p className="mt-3">
+          <Link
+            href="/catalog"
+            className="text-sm text-[color:var(--accent)] underline-offset-4 hover:underline"
+          >
+            ← Volver al catálogo
+          </Link>
+        </p>
       </header>
 
       <dl className="mt-8 grid gap-4 text-sm sm:grid-cols-2">

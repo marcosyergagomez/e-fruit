@@ -16,32 +16,38 @@ export default async function CatalogPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
-          <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">
-            Catálogo
-          </h1>
-          <p className="mt-2 max-w-xl text-[color:var(--muted)]">
-            Productos publicados. Precio por unidad o por peso (€/ud vs €/kg).
-          </p>
-        </div>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/cart" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-            Cesta
-          </Link>
-          <Link href="/" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-            Inicio
-          </Link>
-        </nav>
+      <header className="mb-10">
+        <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
+        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">
+          Catálogo
+        </h1>
+        <p className="mt-2 max-w-xl text-[color:var(--muted)]">
+          Productos publicados. Precio por unidad o por peso (€/ud vs €/kg).
+        </p>
       </header>
 
       {error ? (
-        <p className="text-sm text-red-800" role="alert">
-          {error}. ¿Está la API en marcha y PostgreSQL migrado?
-        </p>
+        <div className="space-y-2" role="alert">
+          <p className="text-sm text-red-800">{error}</p>
+          <p className="text-sm text-[color:var(--muted)]">
+            ¿Está la API en marcha (`pnpm dev`) y PostgreSQL migrado + seed?
+          </p>
+        </div>
       ) : products.length === 0 ? (
-        <p className="text-[color:var(--muted)]">No hay productos publicados todavía.</p>
+        <div className="space-y-2">
+          <p className="text-[color:var(--muted)]">No hay productos publicados todavía.</p>
+          <p className="text-sm text-[color:var(--muted)]">
+            Ejecuta <code className="text-[color:var(--foreground)]">pnpm db:seed</code> o importa
+            un CSV desde{' '}
+            <Link
+              href="/admin/import"
+              className="text-[color:var(--accent)] underline-offset-4 hover:underline"
+            >
+              Admin → Importar
+            </Link>
+            .
+          </p>
+        </div>
       ) : (
         <ul className="divide-y divide-[color:var(--muted)]/20">
           {products.map((product) => (

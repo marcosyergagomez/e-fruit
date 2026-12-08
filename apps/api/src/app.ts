@@ -37,7 +37,7 @@ export function createApp() {
     c.json({
       name: 'e-fruit-api',
       version: '0.1.0',
-      phase: '1B',
+      phase: '1C',
     }),
   );
 

@@ -97,8 +97,10 @@ export class CheckoutService {
     const cart = await cartService.getCartEntity(owner);
     assertCartHasItems(cart.items.length);
 
-    if (!owner.userId && !parsed.data.guestEmail) {
-      throw new ValidationError('guestEmail is required for guest checkout');
+    if (!owner.userId) {
+      if (!parsed.data.guestEmail) {
+        throw new ValidationError('guestEmail is required for guest checkout');
+      }
     }
 
     for (const item of cart.items) {

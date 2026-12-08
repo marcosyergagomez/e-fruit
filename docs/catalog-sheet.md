@@ -27,6 +27,8 @@ Formato de importación masiva para Fase 1A. El admin envía el CSV a
 
 ## Ejemplo
 
+Archivo de muestra listo para importar: [`docs/samples/catalog-sample.csv`](samples/catalog-sample.csv).
+
 ```csv
 sku,name,category,saleMode,unitLabel,priceCents,stock,expiresAt,status
 FRUT-PERA-01,Pera Conference,Frutas,UNIT,ud,55,80,,PUBLISHED

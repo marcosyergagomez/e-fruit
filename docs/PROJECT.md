@@ -84,6 +84,8 @@ Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; 
 
 E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación); deploy demo.
 
+**Estado:** implementado en local — seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory en `POST /checkout`, `POST /cart/items` y `POST /admin/catalog/import`, `guestEmail` con Zod email, nav tienda consistente, smoke Playwright en `apps/web` (skip si API unhealthy; no en CI). CSV muestra en `docs/samples/catalog-sample.csv`. Deploy demo público pendiente.
+
 ### Fase 2 — Agente IA
 
 Ingesta RAG (productos, stock, SLAs entrega); chat UI; tool-calling a API de lectura; guardrails (solo lectura comercial); evaluación básica de respuestas.

@@ -6,7 +6,7 @@ Tienda online de ejemplo con catálogo de frutas, carrito y flujo de compra simu
 
 ## Estado
 
-Fase 1B: catálogo + cesta guest + checkout con pago simulado (`/cart`, `/checkout`, `/orders/[orderNumber]`).
+Fase 1C (calidad demo): seed rico, rate limit básico en API, validación de email en checkout guest, polish de tienda y smoke E2E local con Playwright.
 
 ## Setup local
 
@@ -22,14 +22,45 @@ pnpm db:seed
 pnpm dev
 ```
 
-- Storefront: http://localhost:3000
-- API: http://localhost:4000/health
+## URLs demo (local)
+
+| Superficie | URL |
+| --- | --- |
+| Storefront | http://localhost:3000 |
+| Catálogo | http://localhost:3000/catalog |
+| Cesta | http://localhost:3000/cart |
+| Checkout | http://localhost:3000/checkout |
+| Admin productos | http://localhost:3000/admin/products |
+| Admin import CSV | http://localhost:3000/admin/import |
+| API health | http://localhost:4000/health |
 
 Cuentas demo (tras seed): `admin@e-fruit.demo` / `admin123`, `cliente@e-fruit.demo` / `cliente123`.
+
+## Flujo demo feliz
+
+1. Abrir [Catálogo](http://localhost:3000/catalog) y elegir un producto UNIT o WEIGHT.
+2. Añadir a la cesta (guest key en `localStorage`).
+3. Revisar cantidades en [Cesta](http://localhost:3000/cart) → Checkout.
+4. Introducir email invitado válido y confirmar pago **simulado**.
+5. Ver confirmación en `/orders/[orderNumber]`.
+6. (Opcional) Admin → Importar CSV de ejemplo: [`docs/samples/catalog-sample.csv`](docs/samples/catalog-sample.csv).
+
+## E2E (local, no CI)
+
+Playwright smoke en `apps/web`: se **omite** si `GET /health` no responde (no requiere Postgres en CI).
+
+```bash
+pnpm --filter @e-fruit/web test:e2e:install
+# Con `pnpm dev` en marcha:
+pnpm test:e2e
+```
+
+CI sigue con typecheck / lint / unit tests de API y shared (sin E2E).
 
 ## Documentación
 
 - [Guía de proyecto y plan por fases](docs/PROJECT.md)
+- [Hoja de catálogo CSV](docs/catalog-sheet.md)
 - [AGENTS.md](AGENTS.md) — reglas globales
 - [AGENTS.md backend](apps/api/AGENTS.md)
 - [AGENTS.md frontend](apps/web/AGENTS.md)

@@ -1,11 +1,16 @@
 import { Hono } from 'hono';
 import { ValidationError } from '../../domain/errors.js';
 import { requireAdmin } from '../../middleware/demo-auth.js';
+import { createRateLimit } from '../../middleware/rate-limit.js';
 import { catalogImportService } from '../../services/catalog-import-service.js';
 
 export const adminCatalogRoutes = new Hono();
 
 adminCatalogRoutes.use('*', requireAdmin);
+adminCatalogRoutes.use(
+  '/import',
+  createRateLimit({ keyPrefix: 'catalog-import', max: 10, windowMs: 60_000 }),
+);
 
 adminCatalogRoutes.post('/import', async (c) => {
   const contentType = c.req.header('content-type') ?? '';

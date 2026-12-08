@@ -1,7 +1,6 @@
 /**
  * /orders/[orderNumber] confirmation. Caller: redirect from /checkout.
- * API: GET /orders/:orderNumber. Phase 1B; no secrets.
- * User: Implement Phase 1B… continue under their authorship.
+ * API: GET /orders/:orderNumber. Phase 1C; no secrets.
  */
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -59,14 +58,11 @@ export default async function OrderConfirmationPage({ params }: Props) {
         Total: <span className="font-medium">{formatMoneyCents(order.totalCents)}</span>
       </p>
 
-      <nav className="mt-10 flex flex-wrap gap-4 text-sm">
+      <p className="mt-10 text-sm">
         <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
           Seguir comprando
         </Link>
-        <Link href="/" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-          Inicio
-        </Link>
-      </nav>
+      </p>
     </main>
   );
 }

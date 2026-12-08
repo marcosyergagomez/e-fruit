@@ -1,7 +1,6 @@
 /**
  * /checkout — guest email + simulated payment. Caller: /cart CTA.
- * API: POST /checkout. Phase 1B; no real gateway / secrets.
- * User: Implement Phase 1B… continue under their authorship.
+ * API: POST /checkout. Phase 1C; no real gateway / secrets.
  */
 'use client';
 
@@ -9,6 +8,8 @@ import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, formatMoneyCents, type CartDto } from '@/lib/api';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -33,14 +34,19 @@ export default function CheckoutPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!email.trim()) {
+    const trimmed = email.trim();
+    if (!trimmed) {
       setError('Introduce un email para el pedido invitado');
+      return;
+    }
+    if (!EMAIL_RE.test(trimmed)) {
+      setError('Introduce un email válido');
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      const order = await api.checkout(email.trim());
+      const order = await api.checkout(trimmed);
       router.push(`/orders/${order.orderNumber}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Checkout fallido');
@@ -58,19 +64,32 @@ export default function CheckoutPage() {
         </p>
       </header>
 
-      {loading ? <p className="text-[color:var(--muted)]">Cargando…</p> : null}
-
-      {!loading && cart && cart.items.length === 0 ? (
-        <p className="text-[color:var(--muted)]">
-          La cesta está vacía.{' '}
-          <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
-            Volver al catálogo
-          </Link>
+      {loading ? (
+        <p className="text-[color:var(--muted)]" aria-live="polite">
+          Cargando checkout…
         </p>
       ) : null}
 
+      {!loading && error && !cart ? (
+        <p className="text-sm text-red-800" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {!loading && cart && cart.items.length === 0 ? (
+        <div className="space-y-2">
+          <p className="text-[color:var(--muted)]">La cesta está vacía.</p>
+          <Link
+            href="/catalog"
+            className="inline-block text-[color:var(--accent)] underline-offset-4 hover:underline"
+          >
+            Volver al catálogo
+          </Link>
+        </div>
+      ) : null}
+
       {cart && cart.items.length > 0 ? (
-        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
           <ul className="divide-y divide-[color:var(--muted)]/20 text-sm">
             {cart.items.map((item) => (
               <li key={item.productId} className="flex justify-between gap-4 py-3">

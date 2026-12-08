@@ -8,6 +8,7 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @e-fruit/web test:e2e",
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter @e-fruit/db generate",
     "db:migrate": "pnpm --filter @e-fruit/db migrate",
