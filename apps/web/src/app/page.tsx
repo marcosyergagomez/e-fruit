@@ -1,4 +1,6 @@
-﻿const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+﻿import Link from 'next/link';
+
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export default function Home() {
   return (
@@ -9,9 +11,20 @@ export default function Home() {
           e-fruit
         </h1>
         <p className="max-w-xl text-lg text-[color:var(--muted)]">
-          Plantilla de e-commerce de productos frescos. Fase 0: foundations del monorepo listas.
-          Próximo: catálogo, cesta y checkout simulado.
+          Plantilla de e-commerce de productos frescos. Fase 1A: catálogo público y admin
+          (CRUD + import CSV). Próximo: cesta y checkout simulado.
         </p>
+        <nav className="flex flex-wrap gap-4 text-sm">
+          <Link href="/catalog" className="bg-[color:var(--accent)] px-4 py-2 text-white">
+            Catálogo
+          </Link>
+          <Link
+            href="/admin/products"
+            className="border border-[color:var(--accent)] px-4 py-2 text-[color:var(--accent)]"
+          >
+            Admin
+          </Link>
+        </nav>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-[color:var(--muted)]">Storefront</dt>
@@ -26,3 +39,4 @@ export default function Home() {
     </main>
   );
 }
+

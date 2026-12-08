@@ -72,6 +72,8 @@ Monorepo, lint/format, CI básico, Prisma schema, seed, `.env.example`, README o
 
 Modelo Product/Category/Lot; import sheet; CRUD admin; publicación de catálogo.
 
+**Estado:** implementado en API (`/products`, `/categories`, `/admin/*`) y web (`/catalog`, `/admin`). Auth demo con `DEMO_ADMIN_TOKEN`. Ver `docs/catalog-sheet.md`. Requiere PostgreSQL migrado + seed para datos demo.
+
 ### Fase 1B — Tienda y checkout
 
 Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; checkout; pedidos; pago simulado; emails opcionales mock.

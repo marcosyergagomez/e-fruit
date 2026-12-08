@@ -25,14 +25,24 @@ export const productCreateSchema = z.object({
   name: z.string().min(1).max(160),
   slug: z.string().min(1).max(180),
   description: z.string().max(4000).optional(),
-  categoryId: z.string().cuid().optional(),
+  categoryId: z.string().cuid().optional().nullable(),
   saleMode: saleModeSchema,
   unitLabel: z.string().min(1).max(32),
   priceCents: moneyCentsSchema,
-  minQty: z.number().positive(),
-  stepQty: z.number().positive(),
-  maxQty: z.number().positive().optional(),
+  minQty: z.number().positive().default(1),
+  stepQty: z.number().positive().default(1),
+  maxQty: z.number().positive().optional().nullable(),
   status: productStatusSchema.default(ProductStatus.DRAFT),
+});
+
+export const productUpdateSchema = productCreateSchema.partial();
+
+export const productListQuerySchema = z.object({
+  status: productStatusSchema.optional(),
+  categoryId: z.string().cuid().optional(),
+  q: z.string().max(120).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce.number().int().positive().max(100).default(50),
 });
 
 export const catalogSheetRowSchema = z.object({
@@ -48,4 +58,6 @@ export const catalogSheetRowSchema = z.object({
 });
 
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
+export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
+export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type CatalogSheetRow = z.infer<typeof catalogSheetRowSchema>;

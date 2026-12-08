@@ -1,0 +1,199 @@
+import {
+  ProductStatus,
+  productCreateSchema,
+  productListQuerySchema,
+  productUpdateSchema,
+  type ProductCreateInput,
+  type ProductListQuery,
+  type ProductUpdateInput,
+} from '@e-fruit/shared';
+import { ConflictError, NotFoundError, ValidationError } from '../domain/errors.js';
+import {
+  productRepository,
+  type ProductWithLots,
+} from '../repositories/product-repository.js';
+import { categoryRepository } from '../repositories/category-repository.js';
+import { getSellableQty } from './inventory-service.js';
+
+export type ProductDto = {
+  id: string;
+  sku: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  categoryId: string | null;
+  category: { id: string; name: string; slug: string } | null;
+  saleMode: ProductWithLots['saleMode'];
+  unitLabel: string;
+  priceCents: number;
+  minQty: number;
+  stepQty: number;
+  maxQty: number | null;
+  status: ProductWithLots['status'];
+  sellableQty: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+function toDto(product: ProductWithLots): ProductDto {
+  return {
+    id: product.id,
+    sku: product.sku,
+    name: product.name,
+    slug: product.slug,
+    description: product.description,
+    categoryId: product.categoryId,
+    category: product.category,
+    saleMode: product.saleMode,
+    unitLabel: product.unitLabel,
+    priceCents: product.priceCents,
+    minQty: product.minQty,
+    stepQty: product.stepQty,
+    maxQty: product.maxQty,
+    status: product.status,
+    sellableQty: getSellableQty(product.lots),
+    createdAt: product.createdAt.toISOString(),
+    updatedAt: product.updatedAt.toISOString(),
+  };
+}
+
+export class ProductService {
+  async listPublished(rawQuery: unknown) {
+    const query = productListQuerySchema.parse({
+      ...(rawQuery as object),
+      status: ProductStatus.PUBLISHED,
+    });
+    return this.list(query);
+  }
+
+  async listAll(rawQuery: unknown) {
+    const query = productListQuerySchema.parse(rawQuery ?? {});
+    return this.list(query);
+  }
+
+  private async list(query: ProductListQuery) {
+    const skip = (query.page - 1) * query.pageSize;
+    const { items, total } = await productRepository.findMany({
+      status: query.status,
+      categoryId: query.categoryId,
+      q: query.q,
+      skip,
+      take: query.pageSize,
+    });
+
+    return {
+      items: items.map(toDto),
+      total,
+      page: query.page,
+      pageSize: query.pageSize,
+    };
+  }
+
+  async getBySlug(slug: string, opts?: { publishedOnly?: boolean }): Promise<ProductDto> {
+    const product = await productRepository.findBySlug(slug);
+    if (!product) {
+      throw new NotFoundError(`Product not found: ${slug}`);
+    }
+    if (opts?.publishedOnly && product.status !== ProductStatus.PUBLISHED) {
+      throw new NotFoundError(`Product not found: ${slug}`);
+    }
+    return toDto(product);
+  }
+
+  async getById(id: string): Promise<ProductDto> {
+    const product = await productRepository.findById(id);
+    if (!product) {
+      throw new NotFoundError(`Product not found: ${id}`);
+    }
+    return toDto(product);
+  }
+
+  async create(raw: unknown): Promise<ProductDto> {
+    const parsed = productCreateSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new ValidationError('Invalid product payload', parsed.error.flatten());
+    }
+    const input: ProductCreateInput = parsed.data;
+
+    const existingSku = await productRepository.findBySku(input.sku);
+    if (existingSku) {
+      throw new ConflictError(`SKU already exists: ${input.sku}`);
+    }
+
+    if (input.categoryId) {
+      const category = await categoryRepository.findById(input.categoryId);
+      if (!category) {
+        throw new ValidationError(`Category not found: ${input.categoryId}`);
+      }
+    }
+
+    const created = await productRepository.create({
+      sku: input.sku,
+      name: input.name,
+      slug: input.slug,
+      description: input.description,
+      saleMode: input.saleMode,
+      unitLabel: input.unitLabel,
+      priceCents: input.priceCents,
+      minQty: input.minQty,
+      stepQty: input.stepQty,
+      maxQty: input.maxQty ?? null,
+      status: input.status,
+      ...(input.categoryId
+        ? { category: { connect: { id: input.categoryId } } }
+        : {}),
+    });
+
+    return this.getById(created.id);
+  }
+
+  async update(id: string, raw: unknown): Promise<ProductDto> {
+    const existing = await productRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError(`Product not found: ${id}`);
+    }
+
+    const parsed = productUpdateSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new ValidationError('Invalid product update', parsed.error.flatten());
+    }
+    const input: ProductUpdateInput = parsed.data;
+
+    if (input.sku && input.sku !== existing.sku) {
+      const clash = await productRepository.findBySku(input.sku);
+      if (clash) {
+        throw new ConflictError(`SKU already exists: ${input.sku}`);
+      }
+    }
+
+    if (input.categoryId) {
+      const category = await categoryRepository.findById(input.categoryId);
+      if (!category) {
+        throw new ValidationError(`Category not found: ${input.categoryId}`);
+      }
+    }
+
+    await productRepository.update(id, {
+      ...(input.sku !== undefined ? { sku: input.sku } : {}),
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.slug !== undefined ? { slug: input.slug } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.saleMode !== undefined ? { saleMode: input.saleMode } : {}),
+      ...(input.unitLabel !== undefined ? { unitLabel: input.unitLabel } : {}),
+      ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
+      ...(input.minQty !== undefined ? { minQty: input.minQty } : {}),
+      ...(input.stepQty !== undefined ? { stepQty: input.stepQty } : {}),
+      ...(input.maxQty !== undefined ? { maxQty: input.maxQty } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+      ...(input.categoryId !== undefined
+        ? input.categoryId === null
+          ? { category: { disconnect: true } }
+          : { category: { connect: { id: input.categoryId } } }
+        : {}),
+    });
+
+    return this.getById(id);
+  }
+}
+
+export const productService = new ProductService();
