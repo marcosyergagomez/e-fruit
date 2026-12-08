@@ -36,9 +36,17 @@ export function resetRateLimitBuckets(): void {
   buckets.clear();
 }
 
+function pruneExpiredBuckets(now: number): void {
+  if (buckets.size < 500) return;
+  for (const [key, bucket] of buckets) {
+    if (now >= bucket.resetAt) buckets.delete(key);
+  }
+}
+
 export function createRateLimit(options: RateLimitOptions): MiddlewareHandler {
   return async (c: Context, next: Next) => {
     const now = Date.now();
+    pruneExpiredBuckets(now);
     const key = `${options.keyPrefix}:${clientKey(c)}`;
     let bucket = buckets.get(key);
 

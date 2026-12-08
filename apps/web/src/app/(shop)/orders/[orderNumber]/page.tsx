@@ -10,14 +10,20 @@ export const dynamic = 'force-dynamic';
 
 type Props = {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ token?: string }>;
 };
 
-export default async function OrderConfirmationPage({ params }: Props) {
+export default async function OrderConfirmationPage({ params, searchParams }: Props) {
   const { orderNumber } = await params;
+  const { token } = await searchParams;
+
+  if (!token) {
+    notFound();
+  }
 
   let order: Awaited<ReturnType<typeof api.getOrder>> | null = null;
   try {
-    order = await api.getOrder(orderNumber);
+    order = await api.getOrder(orderNumber, token);
   } catch {
     notFound();
   }
@@ -57,6 +63,11 @@ export default async function OrderConfirmationPage({ params }: Props) {
       <p className="mt-6 text-lg">
         Total: <span className="font-medium">{formatMoneyCents(order.totalCents)}</span>
       </p>
+      {order.hasEstimatedPrices ? (
+        <p className="mt-2 text-sm text-[color:var(--muted)]">
+          Algunas líneas son por peso estimado; el importe puede ajustarse al preparar el pedido.
+        </p>
+      ) : null}
 
       <p className="mt-10 text-sm">
         <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">

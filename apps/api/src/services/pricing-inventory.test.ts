@@ -29,14 +29,16 @@ describe('pricing-service', () => {
 });
 
 describe('inventory FIFO sellable', () => {
+  const now = new Date('2026-03-15T12:00:00.000Z');
   const lots = [
     { id: 'b', quantity: 10, reservedQuantity: 2, expiresAt: new Date('2026-04-01') },
     { id: 'a', quantity: 5, reservedQuantity: 0, expiresAt: new Date('2026-03-01') },
     { id: 'c', quantity: 8, reservedQuantity: 1, expiresAt: null },
   ];
 
-  it('computes sellable as quantity - reservedQuantity', () => {
-    assert.equal(getSellableQty(lots), 8 + 5 + 7);
+  it('excludes expired lots from sellable qty', () => {
+    // lot a expired on 2026-03-01; only b (8) + c (7)
+    assert.equal(getSellableQty(lots, now), 8 + 7);
   });
 
   it('sorts null expiresAt last', () => {
@@ -47,11 +49,8 @@ describe('inventory FIFO sellable', () => {
     );
   });
 
-  it('allocates FIFO from earliest expiry', () => {
-    const plan = planFifoReservation(lots, 6);
-    assert.deepEqual(plan, [
-      { lotId: 'a', quantity: 5 },
-      { lotId: 'b', quantity: 1 },
-    ]);
+  it('allocates FIFO from earliest non-expired lot', () => {
+    const plan = planFifoReservation(lots, 6, now);
+    assert.deepEqual(plan, [{ lotId: 'b', quantity: 6 }]);
   });
 });

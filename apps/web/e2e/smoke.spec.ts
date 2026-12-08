@@ -27,7 +27,31 @@ test.describe('storefront smoke', () => {
     await expect(page.getByRole('heading', { name: 'e-fruit' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navegación de tienda' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Catálogo' }).click();
+    await page.getByRole('link', { name: 'Ver catálogo' }).click();
     await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
+  });
+
+  test('happy path add to cart and checkout when catalog has products', async ({ page }) => {
+    test.skip(!(await isApiHealthy()), `API unhealthy at ${apiUrl}/health — skip local smoke`);
+
+    await page.goto('/catalog');
+    await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
+
+    const firstProduct = page.locator('main ul li a').first();
+    test.skip((await firstProduct.count()) === 0, 'No catalog products — seed required');
+
+    await firstProduct.click();
+    const addButton = page.getByRole('button', { name: 'Añadir a la cesta' });
+    test.skip(!(await addButton.isEnabled()), 'First catalog product has no sellable stock');
+    await addButton.click();
+    await page.getByRole('button', { name: 'Ver cesta' }).click();
+    await expect(page.getByRole('heading', { name: 'Cesta' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Ir al checkout' }).click();
+    await page.getByLabel('Email (invitado)').fill('e2e@example.com');
+    await page.getByRole('button', { name: 'Pagar (simulado)' }).click();
+    await expect(page.getByRole('heading', { name: /Pedido EF-/ })).toBeVisible({
+      timeout: 15_000,
+    });
   });
 });

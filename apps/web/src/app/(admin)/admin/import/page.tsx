@@ -6,7 +6,7 @@ import { api, type CatalogImportResult } from '@/lib/api';
 
 const SAMPLE_CSV = `sku,name,category,saleMode,unitLabel,priceCents,stock,expiresAt,status
 FRUT-PERA-01,Pera Conference,Frutas,UNIT,ud,55,80,,PUBLISHED
-FRUT-TOM-01,Tomate raf,Verduras,WEIGHT,kg,450,25,2026-04-01T00:00:00.000Z,PUBLISHED
+FRUT-TOM-01,Tomate raf,Verduras,WEIGHT,kg,450,25,2027-06-01,PUBLISHED
 `;
 
 export default function AdminImportPage() {

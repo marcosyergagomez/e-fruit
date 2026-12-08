@@ -37,17 +37,12 @@ export default function AdminProductsPage() {
             Productos
           </h1>
         </div>
-        <nav className="flex flex-wrap gap-4 text-sm">
-          <Link href="/admin/products/new" className="text-[color:var(--accent)] hover:underline">
-            Crear producto
-          </Link>
-          <Link href="/admin/import" className="text-[color:var(--accent)] hover:underline">
-            Importar CSV
-          </Link>
-          <Link href="/" className="text-[color:var(--muted)] hover:underline">
-            Inicio
-          </Link>
-        </nav>
+        <Link
+          href="/admin/products/new"
+          className="bg-[color:var(--accent)] px-4 py-2 text-sm text-white"
+        >
+          Crear producto
+        </Link>
       </header>
 
       {loading ? <p className="text-sm text-[color:var(--muted)]">Cargando…</p> : null}
@@ -67,7 +62,8 @@ export default function AdminProductsPage() {
                 <th className="py-2 pr-3 font-medium">Modo</th>
                 <th className="py-2 pr-3 font-medium">Precio</th>
                 <th className="py-2 pr-3 font-medium">Stock</th>
-                <th className="py-2 font-medium">Estado</th>
+                <th className="py-2 pr-3 font-medium">Estado</th>
+                <th className="py-2 font-medium"> </th>
               </tr>
             </thead>
             <tbody>
@@ -80,7 +76,15 @@ export default function AdminProductsPage() {
                   <td className="py-3 pr-3">
                     {p.sellableQty} {p.unitLabel}
                   </td>
-                  <td className="py-3">{p.status}</td>
+                  <td className="py-3 pr-3">{p.status}</td>
+                  <td className="py-3">
+                    <Link
+                      href={`/admin/products/${p.id}`}
+                      className="text-[color:var(--accent)] hover:underline"
+                    >
+                      Editar
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

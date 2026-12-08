@@ -1,25 +1,29 @@
 /**
- * /checkout — guest email + simulated payment. Caller: /cart CTA.
- * API: POST /checkout. Phase 1C; no real gateway / secrets.
+ * Checkout guest or authenticated. Callers: /cart CTA. API: POST /checkout.
+ * User: "Pues mejora los puntos en los que este corto. Implementa para que parezca que lo ha hecho un fullstack senior experto en ecommerce"
  */
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, formatMoneyCents, type CartDto } from '@/lib/api';
+import { getSessionUser, type SessionUser } from '@/lib/session';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function CheckoutPage() {
   const router = useRouter();
   const [cart, setCart] = useState<CartDto | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
+    setUser(getSessionUser());
     void (async () => {
       try {
         const next = await api.getCart();
@@ -34,20 +38,31 @@ export default function CheckoutPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const authenticated = Boolean(user);
     const trimmed = email.trim();
-    if (!trimmed) {
-      setError('Introduce un email para el pedido invitado');
-      return;
-    }
-    if (!EMAIL_RE.test(trimmed)) {
-      setError('Introduce un email válido');
-      return;
+    if (!authenticated) {
+      if (!trimmed) {
+        setError('Introduce un email para el pedido invitado');
+        return;
+      }
+      if (!EMAIL_RE.test(trimmed)) {
+        setError('Introduce un email válido');
+        return;
+      }
     }
     setSubmitting(true);
     setError(null);
     try {
-      const order = await api.checkout(trimmed);
-      router.push(`/orders/${order.orderNumber}`);
+      if (!idempotencyKeyRef.current) {
+        idempotencyKeyRef.current = crypto.randomUUID();
+      }
+      const order = await api.checkout(
+        authenticated ? undefined : trimmed,
+        idempotencyKeyRef.current,
+      );
+      router.push(
+        `/orders/${encodeURIComponent(order.orderNumber)}?token=${encodeURIComponent(order.accessToken)}`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Checkout fallido');
       setSubmitting(false);
@@ -105,19 +120,31 @@ export default function CheckoutPage() {
           <p className="text-lg">
             Total: <span className="font-medium">{formatMoneyCents(cart.subtotalCents)}</span>
           </p>
+          {cart.hasEstimatedPrices ? (
+            <p className="text-sm text-[color:var(--muted)]">
+              Incluye líneas por peso estimadas. El importe final puede ajustarse al preparar el
+              pedido.
+            </p>
+          ) : null}
 
-          <label className="flex flex-col gap-1 text-sm">
-            <span>Email (invitado)</span>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              className="border border-[color:var(--muted)]/30 bg-transparent px-3 py-2"
-              placeholder="tu@email.com"
-            />
-          </label>
+          {user ? (
+            <p className="text-sm text-[color:var(--muted)]">
+              Pedido como <strong>{user.email}</strong>
+            </p>
+          ) : (
+            <label className="flex flex-col gap-1 text-sm">
+              <span>Email (invitado)</span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                className="border border-[color:var(--muted)]/30 bg-transparent px-3 py-2"
+                placeholder="tu@email.com"
+              />
+            </label>
+          )}
 
           {error ? (
             <p className="text-sm text-red-800" role="alert">

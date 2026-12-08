@@ -23,4 +23,12 @@ describe('checkoutBodySchema', () => {
     const parsed = checkoutBodySchema.parse({});
     assert.equal(parsed.guestEmail, undefined);
   });
+
+  it('accepts optional idempotencyKey', () => {
+    const parsed = checkoutBodySchema.parse({
+      guestEmail: 'a@b.co',
+      idempotencyKey: 'idem-12345678',
+    });
+    assert.equal(parsed.idempotencyKey, 'idem-12345678');
+  });
 });

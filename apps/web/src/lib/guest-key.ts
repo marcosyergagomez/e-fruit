@@ -15,13 +15,12 @@ export function setGuestKey(key: string): void {
   window.localStorage.setItem(STORAGE_KEY, key);
 }
 
-export function ensureGuestKey(): string {
-  const existing = getGuestKey();
-  if (existing) return existing;
-  const key =
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  setGuestKey(key);
-  return key;
+export function clearGuestKey(): void {
+  if (typeof window === 'undefined') return;
+  window.localStorage.removeItem(STORAGE_KEY);
+}
+
+/** Returns stored key only — API issues signed keys; do not invent unsigned UUIDs. */
+export function ensureGuestKey(): string | null {
+  return getGuestKey();
 }

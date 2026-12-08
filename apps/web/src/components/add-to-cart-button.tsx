@@ -46,11 +46,20 @@ export function AddToCartButton({ product }: Props) {
           min={product.minQty}
           step={product.stepQty}
           max={product.maxQty ?? undefined}
-          value={quantity}
+          value={Number.isFinite(quantity) ? quantity : product.minQty}
           disabled={outOfStock || pending}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          className="max-w-[10rem] border border-[color:var(--muted)]/30 bg-transparent px-3 py-2"
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            setQuantity(Number.isFinite(next) ? next : product.minQty);
+            setOk(false);
+          }}
+          className="max-w-[10rem] border border-[color:var(--muted)]/30 bg-transparent px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
         />
+        <span className="text-xs text-[color:var(--muted)]">
+          Mín. {product.minQty}
+          {product.stepQty !== 1 ? ` · paso ${product.stepQty}` : ''}
+          {product.maxQty != null ? ` · máx. ${product.maxQty}` : ''} {product.unitLabel}
+        </span>
       </label>
       <div className="flex flex-wrap gap-3">
         <button

@@ -4,9 +4,9 @@
  */
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ProductImage } from '@/components/product-image';
 import { api, formatMoneyCents, type CartDto } from '@/lib/api';
 
 export default function CartPage() {
@@ -31,6 +31,8 @@ export default function CartPage() {
     void load();
   }, [load]);
 
+  const qtyTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
   async function changeQty(productId: string, quantity: number) {
     setBusyId(productId);
     setError(null);
@@ -38,11 +40,57 @@ export default function CartPage() {
       const next = await api.updateCartItem(productId, quantity);
       setCart(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo actualizar');
+      const message = err instanceof Error ? err.message : 'No se pudo actualizar';
+      try {
+        const next = await api.getCart();
+        setCart(next);
+      } catch {
+        // keep previous cart UI if refresh fails
+      }
+      setError(message);
     } finally {
       setBusyId(null);
     }
   }
+
+  function clearQtyTimer(productId: string) {
+    const existing = qtyTimers.current[productId];
+    if (existing) {
+      clearTimeout(existing);
+      delete qtyTimers.current[productId];
+    }
+  }
+
+  function scheduleQty(productId: string, raw: string) {
+    const value = Number(raw);
+    if (Number.isFinite(value) && value > 0) {
+      setCart((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          items: prev.items.map((item) =>
+            item.productId === productId ? { ...item, quantity: value } : item,
+          ),
+        };
+      });
+    }
+    clearQtyTimer(productId);
+    qtyTimers.current[productId] = setTimeout(() => {
+      delete qtyTimers.current[productId];
+      if (Number.isFinite(value) && value > 0) {
+        void changeQty(productId, value);
+      }
+    }, 400);
+  }
+
+  useEffect(() => {
+    const timers = qtyTimers.current;
+    return () => {
+      for (const timer of Object.values(timers)) {
+        clearTimeout(timer);
+      }
+    };
+  }, []);
 
   async function remove(productId: string) {
     setBusyId(productId);
@@ -108,15 +156,11 @@ export default function CartPage() {
               >
                 <div className="flex items-center gap-3">
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white/70 ring-1 ring-black/5">
-                    {item.product.imageUrl ? (
-                      <Image
-                        src={item.product.imageUrl}
-                        alt={item.product.name}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
-                    ) : null}
+                    <ProductImage
+                      src={item.product.imageUrl}
+                      alt={item.product.name}
+                      sizes="64px"
+                    />
                   </div>
                   <div>
                     <Link
@@ -127,7 +171,6 @@ export default function CartPage() {
                     </Link>
                     <p className="mt-1 text-sm text-[color:var(--muted)]">
                       {formatMoneyCents(item.product.priceCents)}/{item.product.unitLabel}
-                      {item.isEstimate ? ' · estimado' : ''}
                     </p>
                   </div>
                 </div>
@@ -140,19 +183,26 @@ export default function CartPage() {
                       step={item.product.stepQty}
                       max={item.product.maxQty ?? undefined}
                       value={item.quantity}
-                      disabled={busyId === item.productId}
-                      onChange={(e) => {
+                      aria-busy={busyId === item.productId}
+                      onChange={(e) => scheduleQty(item.productId, e.target.value)}
+                      onBlur={(e) => {
+                        clearQtyTimer(item.productId);
                         const value = Number(e.target.value);
                         if (Number.isFinite(value) && value > 0) {
                           void changeQty(item.productId, value);
                         }
                       }}
-                      className="w-24 border border-[color:var(--muted)]/30 bg-transparent px-2 py-1"
+                      className="w-24 border border-[color:var(--muted)]/30 bg-transparent px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]"
                     />
                     <span className="text-[color:var(--muted)]">{item.product.unitLabel}</span>
                   </label>
                   <p className="min-w-[5rem] text-right font-medium">
                     {formatMoneyCents(item.lineCents)}
+                    {item.isEstimate ? (
+                      <span className="block text-xs font-normal text-[color:var(--muted)]">
+                        estimado
+                      </span>
+                    ) : null}
                   </p>
                   <button
                     type="button"

@@ -136,33 +136,42 @@ model CartItem {
 }
 
 model Order {
-  id            String      @id @default(cuid())
-  orderNumber   String      @unique
-  userId        String?
-  user          User?       @relation(fields: [userId], references: [id])
-  guestEmail    String?
-  status        OrderStatus @default(PENDING)
-  subtotalCents Int
-  totalCents    Int
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  accessToken    String      @unique
+  idempotencyKey String?     @unique
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id])
+  guestEmail     String?
+  status         OrderStatus @default(PENDING)
+  subtotalCents  Int
+  totalCents     Int
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   items   OrderItem[]
   payment Payment?
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([guestEmail])
 }
 
 model OrderItem {
-  id             String   @id @default(cuid())
-  orderId        String
-  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId      String
-  product        Product  @relation(fields: [productId], references: [id])
-  productName    String
-  saleMode       SaleMode
-  unitLabel      String
-  quantity       Float
-  unitPriceCents Int
-  lineCents      Int
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id])
+  productName       String
+  saleMode          SaleMode
+  unitLabel         String
+  /// Ordered quantity (WEIGHT = estimate until fulfilledQuantity is set).
+  quantity          Float
+  /// Actual weighed quantity at fulfillment; null means still estimated.
+  fulfilledQuantity Float?
+  unitPriceCents    Int
+  lineCents         Int
 }
 
 model Payment {

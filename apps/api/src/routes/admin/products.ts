@@ -11,6 +11,11 @@ adminProductRoutes.get('/', async (c) => {
   return c.json(result);
 });
 
+adminProductRoutes.get('/:id', async (c) => {
+  const product = await productService.getById(c.req.param('id'));
+  return c.json(product);
+});
+
 adminProductRoutes.post('/', async (c) => {
   const body = await c.req.json();
   const product = await productService.create(body);

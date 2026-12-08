@@ -22,16 +22,18 @@ export default function AdminNewProductPage() {
     const status = String(form.get('status') ?? ProductStatus.DRAFT) as ProductStatusType;
 
     try {
+      const imageUrl = String(form.get('imageUrl') ?? '').trim();
       await api.adminCreateProduct({
         sku: String(form.get('sku') ?? ''),
         name,
         slug: String(form.get('slug') ?? '') || toSlug(name),
         description: String(form.get('description') ?? '') || undefined,
+        imageUrl: imageUrl || undefined,
         saleMode,
         unitLabel: String(form.get('unitLabel') ?? (saleMode === SaleMode.WEIGHT ? 'kg' : 'ud')),
         priceCents: Number(form.get('priceCents') ?? 0),
-        minQty: saleMode === SaleMode.WEIGHT ? 0.25 : 1,
-        stepQty: saleMode === SaleMode.WEIGHT ? 0.25 : 1,
+        minQty: Number(form.get('minQty') ?? (saleMode === SaleMode.WEIGHT ? 0.25 : 1)),
+        stepQty: Number(form.get('stepQty') ?? (saleMode === SaleMode.WEIGHT ? 0.25 : 1)),
         status,
       });
       router.push('/admin/products');
@@ -88,6 +90,15 @@ export default function AdminNewProductPage() {
           />
         </label>
         <label className="grid gap-1 text-sm">
+          <span>URL imagen (opcional)</span>
+          <input
+            name="imageUrl"
+            type="url"
+            placeholder="https://images.unsplash.com/..."
+            className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
           <span>Modo de venta</span>
           <select
             name="saleMode"
@@ -118,6 +129,28 @@ export default function AdminNewProductPage() {
             className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
           />
         </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="grid gap-1 text-sm">
+            <span>minQty</span>
+            <input
+              name="minQty"
+              type="number"
+              step="any"
+              defaultValue={1}
+              className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span>stepQty</span>
+            <input
+              name="stepQty"
+              type="number"
+              step="any"
+              defaultValue={1}
+              className="border border-[color:var(--muted)]/30 bg-white/70 px-3 py-2"
+            />
+          </label>
+        </div>
         <label className="grid gap-1 text-sm">
           <span>Estado</span>
           <select

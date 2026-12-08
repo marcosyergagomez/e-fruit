@@ -19,7 +19,8 @@ checkoutRoutes.post(
     } catch {
       body = {};
     }
-    const order = await checkoutService.checkout(ownerFromRequest(c), body);
+    const idempotencyKey = c.req.header('idempotency-key');
+    const order = await checkoutService.checkout(ownerFromRequest(c), body, idempotencyKey);
     return c.json(order, 201);
   },
 );

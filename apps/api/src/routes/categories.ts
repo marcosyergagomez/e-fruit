@@ -1,18 +1,13 @@
+/**
+ * Public category list. Callers: app.ts → /categories. Uses category-service.
+ * User: "Pues mejora los puntos en los que este corto. Implementa para que parezca que lo ha hecho un fullstack senior experto en ecommerce"
+ */
 import { Hono } from 'hono';
-import { categoryRepository } from '../repositories/category-repository.js';
+import { categoryService } from '../services/category-service.js';
 
 export const categoryRoutes = new Hono();
 
 categoryRoutes.get('/', async (c) => {
-  const items = await categoryRepository.findAll();
-  return c.json({
-    items: items.map((cat) => ({
-      id: cat.id,
-      name: cat.name,
-      slug: cat.slug,
-      parentId: cat.parentId,
-      createdAt: cat.createdAt.toISOString(),
-      updatedAt: cat.updatedAt.toISOString(),
-    })),
-  });
+  const result = await categoryService.listAll();
+  return c.json(result);
 });

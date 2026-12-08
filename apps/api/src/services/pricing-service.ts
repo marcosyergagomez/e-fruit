@@ -1,4 +1,5 @@
 import { SaleMode } from '@e-fruit/shared';
+import { ValidationError } from '../domain/errors.js';
 
 export type PriceableProduct = {
   saleMode: SaleMode;
@@ -24,8 +25,10 @@ export function calculateLinePrice(
   product: PriceableProduct,
   quantity: number,
 ): LinePriceResult {
-  if (quantity <= 0) {
-    throw new Error('Quantity must be greater than zero');
+  if (!(quantity > 0) || !Number.isFinite(quantity)) {
+    throw new ValidationError('Quantity must be a finite number greater than zero', {
+      quantity,
+    });
   }
 
   const lineCents = Math.round(product.priceCents * quantity);

@@ -1,27 +1,35 @@
 /**
- * Simulated checkout: Order + Payment(SIMULATED→SUCCEEDED), stock FIFO reserve+confirm.
+ * Simulated checkout: Order + Payment(SIMULATED→SUCCEEDED), stock FIFO in one transaction.
  * Callers: routes/checkout.ts, routes/orders.ts.
- * Schemas: checkoutBodySchema; money in cents; no real payment gateway.
+ * User request: "Corrige todo para mejorarlo"
  */
+import { randomBytes } from 'node:crypto';
 import {
   OrderStatus,
   PaymentProvider,
   PaymentStatus,
   ProductStatus,
+  SaleMode,
   checkoutBodySchema,
 } from '@e-fruit/shared';
+import { prisma } from '@e-fruit/db';
 import { ConflictError, NotFoundError, ValidationError } from '../domain/errors.js';
 import { orderRepository } from '../repositories/order-repository.js';
+import { cartRepository } from '../repositories/cart-repository.js';
 import { cartService, type CartOwner } from './cart-service.js';
 import { calculateLinePrice } from './pricing-service.js';
 import { inventoryService, type FifoAllocation } from './inventory-service.js';
+import { isValidCartQuantity } from './cart-quantity.js';
 
 export type OrderItemDto = {
+  id: string;
   productId: string;
   productName: string;
   saleMode: string;
   unitLabel: string;
   quantity: number;
+  fulfilledQuantity: number | null;
+  billedQuantity: number;
   unitPriceCents: number;
   lineCents: number;
   isEstimate: boolean;
@@ -30,10 +38,12 @@ export type OrderItemDto = {
 export type OrderDto = {
   id: string;
   orderNumber: string;
+  accessToken: string;
   guestEmail: string | null;
   status: string;
   subtotalCents: number;
   totalCents: number;
+  hasEstimatedPrices: boolean;
   items: OrderItemDto[];
   payment: {
     provider: string;
@@ -45,8 +55,12 @@ export type OrderDto = {
 
 function generateOrderNumber(): string {
   const stamp = Date.now().toString(36).toUpperCase();
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const rand = randomBytes(4).toString('hex').toUpperCase();
   return `EF-${stamp}-${rand}`;
+}
+
+function generateAccessToken(): string {
+  return `atk_${randomBytes(24).toString('base64url')}`;
 }
 
 /** Pure guard: empty cart must not create an order. */
@@ -59,23 +73,35 @@ export function assertCartHasItems(itemCount: number): void {
 function toOrderDto(
   order: Awaited<ReturnType<typeof orderRepository.createWithPayment>>,
 ): OrderDto {
-  return {
-    id: order.id,
-    orderNumber: order.orderNumber,
-    guestEmail: order.guestEmail,
-    status: order.status,
-    subtotalCents: order.subtotalCents,
-    totalCents: order.totalCents,
-    items: order.items.map((item) => ({
+  const items = order.items.map((item) => {
+    const fulfilledQuantity = item.fulfilledQuantity ?? null;
+    const billed =
+      fulfilledQuantity != null ? fulfilledQuantity : item.quantity;
+    return {
+      id: item.id,
       productId: item.productId,
       productName: item.productName,
       saleMode: item.saleMode,
       unitLabel: item.unitLabel,
       quantity: item.quantity,
+      fulfilledQuantity,
+      billedQuantity: billed,
       unitPriceCents: item.unitPriceCents,
       lineCents: item.lineCents,
-      isEstimate: item.saleMode === 'WEIGHT',
-    })),
+      isEstimate: item.saleMode === 'WEIGHT' && fulfilledQuantity == null,
+    };
+  });
+
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    accessToken: order.accessToken,
+    guestEmail: order.guestEmail,
+    status: order.status,
+    subtotalCents: order.subtotalCents,
+    totalCents: order.totalCents,
+    hasEstimatedPrices: items.some((i) => i.isEstimate),
+    items,
     payment: order.payment
       ? {
           provider: order.payment.provider,
@@ -88,10 +114,32 @@ function toOrderDto(
 }
 
 export class CheckoutService {
-  async checkout(owner: CartOwner, rawBody: unknown): Promise<OrderDto> {
+  async checkout(
+    owner: CartOwner,
+    rawBody: unknown,
+    idempotencyKeyFromHeader?: string | null,
+  ): Promise<OrderDto> {
     const parsed = checkoutBodySchema.safeParse(rawBody ?? {});
     if (!parsed.success) {
       throw new ValidationError('Invalid checkout body', parsed.error.flatten());
+    }
+
+    const idempotencyKey =
+      idempotencyKeyFromHeader?.trim() || parsed.data.idempotencyKey?.trim() || null;
+
+    if (idempotencyKey) {
+      const existing = await orderRepository.findByIdempotencyKey(idempotencyKey);
+      if (existing) {
+        const sameGuest =
+          !owner.userId &&
+          parsed.data.guestEmail &&
+          existing.guestEmail?.toLowerCase() === parsed.data.guestEmail.toLowerCase();
+        const sameUser = Boolean(owner.userId && existing.userId === owner.userId);
+        if (!sameGuest && !sameUser) {
+          throw new ConflictError('Idempotency key already used');
+        }
+        return toOrderDto(existing);
+      }
     }
 
     const cart = await cartService.getCartEntity(owner);
@@ -107,6 +155,26 @@ export class CheckoutService {
       if (item.product.status !== ProductStatus.PUBLISHED) {
         throw new ValidationError('Cart contains unpublished product', {
           productId: item.productId,
+        });
+      }
+
+      if (item.product.saleMode === SaleMode.UNIT && !Number.isInteger(item.quantity)) {
+        throw new ValidationError('UNIT quantities must be whole numbers', {
+          productId: item.productId,
+          quantity: item.quantity,
+        });
+      }
+
+      if (
+        !isValidCartQuantity(item.quantity, {
+          minQty: item.product.minQty,
+          stepQty: item.product.stepQty,
+          maxQty: item.product.maxQty,
+        })
+      ) {
+        throw new ValidationError('Quantity outside min/step/max rules', {
+          productId: item.productId,
+          quantity: item.quantity,
         });
       }
     }
@@ -129,48 +197,66 @@ export class CheckoutService {
 
     const subtotalCents = lineItems.reduce((sum, i) => sum + i.lineCents, 0);
 
-    // Reserve then confirm FIFO per line; roll back reservations on failure.
-    const allAllocations: FifoAllocation[] = [];
     try {
-      for (const item of lineItems) {
-        const allocations = await inventoryService.reserve(item.productId, item.quantity);
-        allAllocations.push(...allocations);
-      }
-      await inventoryService.confirm(allAllocations);
-    } catch (err) {
-      if (allAllocations.length > 0) {
-        try {
-          await inventoryService.release(allAllocations);
-        } catch {
-          // best-effort release after reserve failure mid-loop
+      const order = await prisma.$transaction(async (tx) => {
+        const allAllocations: FifoAllocation[] = [];
+        const sortedLines = [...lineItems].sort((a, b) => a.productId.localeCompare(b.productId));
+        for (const item of sortedLines) {
+          const allocations = await inventoryService.reserve(item.productId, item.quantity, tx);
+          allAllocations.push(...allocations);
         }
+        allAllocations.sort((a, b) => a.lotId.localeCompare(b.lotId));
+        await inventoryService.confirm(allAllocations, tx);
+
+        const created = await orderRepository.createWithPayment(
+          {
+            orderNumber: generateOrderNumber(),
+            accessToken: generateAccessToken(),
+            idempotencyKey,
+            userId: owner.userId ?? null,
+            guestEmail: parsed.data.guestEmail ?? null,
+            status: OrderStatus.PAID,
+            subtotalCents,
+            totalCents: subtotalCents,
+            items: lineItems,
+            payment: {
+              provider: PaymentProvider.SIMULATED,
+              status: PaymentStatus.SUCCEEDED,
+              amountCents: subtotalCents,
+            },
+          },
+          tx,
+        );
+
+        await cartRepository.clearItems(cart.id, tx);
+        await cartRepository.touch(cart.id, tx);
+
+        return created;
+      });
+
+      return toOrderDto(order);
+    } catch (err) {
+      if (
+        idempotencyKey &&
+        err &&
+        typeof err === 'object' &&
+        'code' in err &&
+        (err as { code?: string }).code === 'P2002'
+      ) {
+        const existing = await orderRepository.findByIdempotencyKey(idempotencyKey);
+        if (existing) return toOrderDto(existing);
       }
       throw err;
     }
-
-    const order = await orderRepository.createWithPayment({
-      orderNumber: generateOrderNumber(),
-      userId: owner.userId ?? null,
-      guestEmail: parsed.data.guestEmail ?? null,
-      status: OrderStatus.PAID,
-      subtotalCents,
-      totalCents: subtotalCents,
-      items: lineItems,
-      payment: {
-        provider: PaymentProvider.SIMULATED,
-        status: PaymentStatus.SUCCEEDED,
-        amountCents: subtotalCents,
-      },
-    });
-
-    await cartService.clear(cart.id);
-
-    return toOrderDto(order);
   }
 
-  async getByOrderNumber(orderNumber: string): Promise<OrderDto> {
+  async getByOrderNumber(orderNumber: string, accessToken?: string | null): Promise<OrderDto> {
     const order = await orderRepository.findByOrderNumber(orderNumber);
     if (!order) {
+      throw new NotFoundError(`Order not found: ${orderNumber}`);
+    }
+    if (!accessToken || accessToken !== order.accessToken) {
+      // Same status as missing order to avoid enumeration.
       throw new NotFoundError(`Order not found: ${orderNumber}`);
     }
     return toOrderDto(order);

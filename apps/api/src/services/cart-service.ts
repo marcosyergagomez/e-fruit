@@ -1,10 +1,11 @@
-import { randomUUID } from 'node:crypto';
 import {
   ProductStatus,
+  SaleMode,
   cartItemInputSchema,
   cartItemUpdateSchema,
 } from '@e-fruit/shared';
 import { NotFoundError, ValidationError } from '../domain/errors.js';
+import { issueGuestKey, isValidGuestKey } from '../lib/guest-key.js';
 import {
   cartRepository,
   type CartWithItems,
@@ -51,7 +52,14 @@ export type CartDto = {
 };
 
 function resolveGuestKey(owner: CartOwner): string {
-  return owner.guestKey?.trim() || randomUUID();
+  const provided = owner.guestKey?.trim();
+  if (provided) {
+    if (!isValidGuestKey(provided)) {
+      throw new ValidationError('Invalid or unsigned x-guest-key');
+    }
+    return provided;
+  }
+  return issueGuestKey();
 }
 
 function toCartDto(cart: CartWithItems): CartDto {
@@ -178,6 +186,12 @@ export class CartService {
     }
     if (product.status !== ProductStatus.PUBLISHED) {
       throw new ValidationError('Product is not published', { productId, status: product.status });
+    }
+
+    if (product.saleMode === SaleMode.UNIT && !Number.isInteger(quantity)) {
+      throw new ValidationError('UNIT quantities must be whole numbers', {
+        quantity,
+      });
     }
 
     if (

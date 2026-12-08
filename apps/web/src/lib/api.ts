@@ -1,13 +1,19 @@
 /**
- * HTTP client for storefront/admin. Callers: catalog pages, cart/checkout UI, admin.
- * Phase 1B: cart + checkout helpers with x-guest-key. No secrets in repo.
- * User: Implement Phase 1B (cart + simulated checkout)… continue under their authorship.
+ * HTTP client for storefront/admin. Callers: catalog, cart, checkout, admin, login.
+ * Auth: session bearer (preferred) — no NEXT_PUBLIC admin token in browser.
+ * User: "Pues mejora los puntos en los que este corto. Implementa para que parezca que lo ha hecho un fullstack senior experto en ecommerce"
  */
-import type { ProductCreateInput, SaleMode, ProductStatus } from '@e-fruit/shared';
-import { ensureGuestKey, setGuestKey } from './guest-key';
+import type {
+  ProductCreateInput,
+  ProductUpdateInput,
+  SaleMode,
+  ProductStatus,
+  OrderStatus,
+} from '@e-fruit/shared';
+import { clearGuestKey, ensureGuestKey, setGuestKey } from './guest-key';
+import { clearSession, getSessionToken, setSession, type SessionUser } from './session';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
-const DEMO_ADMIN_TOKEN = process.env.NEXT_PUBLIC_DEMO_ADMIN_TOKEN ?? 'demo-admin';
 
 export type ProductDto = {
   id: string;
@@ -82,23 +88,31 @@ export type CartDto = {
   hasEstimatedPrices: boolean;
 };
 
+export type OrderItemDto = {
+  id: string;
+  productId: string;
+  productName: string;
+  saleMode: SaleMode;
+  unitLabel: string;
+  quantity: number;
+  fulfilledQuantity: number | null;
+  billedQuantity: number;
+  unitPriceCents: number;
+  lineCents: number;
+  isEstimate: boolean;
+};
+
 export type OrderDto = {
   id: string;
   orderNumber: string;
+  accessToken: string;
   guestEmail: string | null;
+  userId?: string | null;
   status: string;
   subtotalCents: number;
   totalCents: number;
-  items: Array<{
-    productId: string;
-    productName: string;
-    saleMode: SaleMode;
-    unitLabel: string;
-    quantity: number;
-    unitPriceCents: number;
-    lineCents: number;
-    isEstimate: boolean;
-  }>;
+  hasEstimatedPrices: boolean;
+  items: OrderItemDto[];
   payment: {
     provider: string;
     status: string;
@@ -107,19 +121,33 @@ export type OrderDto = {
   createdAt: string;
 };
 
-async function apiFetch<T>(
-  path: string,
-  init?: RequestInit & { admin?: boolean; guest?: boolean },
-): Promise<T> {
+export type OrderListResponse = {
+  items: OrderDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+type FetchInit = RequestInit & {
+  admin?: boolean;
+  guest?: boolean;
+  auth?: boolean;
+};
+
+async function apiFetch<T>(path: string, init?: FetchInit, retried = false): Promise<T> {
   const headers = new Headers(init?.headers);
   if (!headers.has('Content-Type') && init?.body && !(init.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
-  if (init?.admin) {
-    headers.set('Authorization', `Bearer ${DEMO_ADMIN_TOKEN}`);
+
+  const sessionToken = getSessionToken();
+  if ((init?.admin || init?.auth || init?.guest) && sessionToken) {
+    headers.set('Authorization', `Bearer ${sessionToken}`);
   }
+
   if (init?.guest) {
-    headers.set('x-guest-key', ensureGuestKey());
+    const guestKey = ensureGuestKey();
+    if (guestKey) headers.set('x-guest-key', guestKey);
   }
 
   const res = await fetch(`${API_URL}${path}`, {
@@ -141,6 +169,21 @@ async function apiFetch<T>(
     } catch {
       // ignore parse errors
     }
+    if (
+      init?.guest &&
+      !retried &&
+      res.status === 400 &&
+      /guest-key/i.test(message)
+    ) {
+      clearGuestKey();
+      return apiFetch<T>(path, init, true);
+    }
+    if (res.status === 401 && (init?.admin || init?.auth || init?.guest)) {
+      clearSession();
+      if (init?.guest && !retried) {
+        return apiFetch<T>(path, init, true);
+      }
+    }
     throw new Error(message);
   }
 
@@ -153,7 +196,10 @@ async function apiFetch<T>(
 }
 
 export function formatMoneyCents(cents: number): string {
-  return `${(cents / 100).toFixed(2)} €`;
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+  }).format(cents / 100);
 }
 
 export function formatUnitPrice(
@@ -165,10 +211,26 @@ export function formatUnitPrice(
 }
 
 export const api = {
-  listPublishedProducts: (query?: { page?: number; pageSize?: number }) => {
+  login: async (email: string, password: string) => {
+    const result = await apiFetch<{ token: string; user: SessionUser }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    setSession(result.token, result.user);
+    return result;
+  },
+  me: () => apiFetch<{ user: SessionUser }>('/auth/me', { auth: true }),
+  listPublishedProducts: (query?: {
+    page?: number;
+    pageSize?: number;
+    categoryId?: string;
+    q?: string;
+  }) => {
     const params = new URLSearchParams();
     if (query?.page) params.set('page', String(query.page));
     if (query?.pageSize) params.set('pageSize', String(query.pageSize));
+    if (query?.categoryId) params.set('categoryId', query.categoryId);
+    if (query?.q) params.set('q', query.q);
     const qs = params.toString();
     return apiFetch<ProductListResponse>(`/products${qs ? `?${qs}` : ''}`);
   },
@@ -192,18 +254,30 @@ export const api = {
       method: 'DELETE',
       guest: true,
     }),
-  checkout: (guestEmail?: string) =>
+  checkout: (guestEmail?: string, idempotencyKey?: string) =>
     apiFetch<OrderDto>('/checkout', {
       method: 'POST',
       guest: true,
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
       body: JSON.stringify(guestEmail ? { guestEmail } : {}),
     }),
-  getOrder: (orderNumber: string) => apiFetch<OrderDto>(`/orders/${orderNumber}`),
+  getOrder: (orderNumber: string, accessToken: string) =>
+    apiFetch<OrderDto>(
+      `/orders/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(accessToken)}`,
+    ),
   adminListProducts: () =>
     apiFetch<ProductListResponse>('/admin/products', { admin: true }),
+  adminGetProduct: (id: string) =>
+    apiFetch<ProductDto>(`/admin/products/${id}`, { admin: true }),
   adminCreateProduct: (body: ProductCreateInput) =>
     apiFetch<ProductDto>('/admin/products', {
       method: 'POST',
+      admin: true,
+      body: JSON.stringify(body),
+    }),
+  adminUpdateProduct: (id: string, body: ProductUpdateInput) =>
+    apiFetch<ProductDto>(`/admin/products/${id}`, {
+      method: 'PATCH',
       admin: true,
       body: JSON.stringify(body),
     }),
@@ -218,4 +292,27 @@ export const api = {
       body: csvText,
     });
   },
+  adminListOrders: (query?: { status?: OrderStatus; page?: number }) => {
+    const params = new URLSearchParams();
+    if (query?.status) params.set('status', query.status);
+    if (query?.page) params.set('page', String(query.page));
+    const qs = params.toString();
+    return apiFetch<OrderListResponse>(`/admin/orders${qs ? `?${qs}` : ''}`, {
+      admin: true,
+    });
+  },
+  adminGetOrder: (id: string) =>
+    apiFetch<OrderDto>(`/admin/orders/${id}`, { admin: true }),
+  adminUpdateOrderStatus: (id: string, status: string) =>
+    apiFetch<OrderDto>(`/admin/orders/${id}/status`, {
+      method: 'PATCH',
+      admin: true,
+      body: JSON.stringify({ status }),
+    }),
+  adminAdjustWeight: (orderId: string, itemId: string, fulfilledQuantity: number) =>
+    apiFetch<OrderDto>(`/admin/orders/${orderId}/items/${itemId}/weight`, {
+      method: 'POST',
+      admin: true,
+      body: JSON.stringify({ fulfilledQuantity }),
+    }),
 };

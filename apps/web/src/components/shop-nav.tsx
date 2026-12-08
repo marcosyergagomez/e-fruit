@@ -1,21 +1,44 @@
 /**
- * Shared storefront nav. Callers: (shop)/layout, home.
- * Phase 1C demo polish: Catálogo / Cesta / Admin.
+ * Shared storefront nav. Callers: (shop)/layout, home. Admin only if session ADMIN.
+ * User: "Pues mejora los puntos en los que este corto. Implementa para que parezca que lo ha hecho un fullstack senior experto en ecommerce"
  */
-import Link from 'next/link';
+'use client';
 
-const links = [
-  { href: '/catalog', label: 'Catálogo' },
-  { href: '/cart', label: 'Cesta' },
-  { href: '/admin/products', label: 'Admin' },
-] as const;
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { clearSession, getSessionUser, type SessionUser } from '@/lib/session';
 
 type Props = {
-  /** Optional brand link back to home. */
   showBrand?: boolean;
+  /** light = on dark hero backgrounds */
+  tone?: 'default' | 'light';
 };
 
-export function ShopNav({ showBrand = true }: Props) {
+export function ShopNav({ showBrand = true, tone = 'default' }: Props) {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const brandClass =
+    tone === 'light'
+      ? 'text-white'
+      : 'text-[color:var(--foreground)]';
+  const linkClass =
+    tone === 'light'
+      ? 'text-white/90 underline-offset-4 hover:underline'
+      : 'text-[color:var(--accent)] underline-offset-4 hover:underline';
+  const mutedClass =
+    tone === 'light'
+      ? 'text-white/75 underline-offset-4 hover:underline'
+      : 'text-[color:var(--muted)] underline-offset-4 hover:underline';
+
+  useEffect(() => {
+    setUser(getSessionUser());
+  }, []);
+
+  function logout() {
+    clearSession();
+    setUser(null);
+    window.location.href = '/';
+  }
+
   return (
     <nav
       className="flex flex-wrap items-center gap-4 text-sm"
@@ -24,20 +47,31 @@ export function ShopNav({ showBrand = true }: Props) {
       {showBrand ? (
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-base tracking-tight text-[color:var(--foreground)]"
+          className={`font-[family-name:var(--font-display)] text-base tracking-tight ${brandClass}`}
         >
           e-fruit
         </Link>
       ) : null}
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="text-[color:var(--accent)] underline-offset-4 hover:underline"
-        >
-          {link.label}
+      <Link href="/catalog" className={linkClass}>
+        Catálogo
+      </Link>
+      <Link href="/cart" className={linkClass}>
+        Cesta
+      </Link>
+      {user?.role === 'ADMIN' ? (
+        <Link href="/admin/orders" className={linkClass}>
+          Admin
         </Link>
-      ))}
+      ) : null}
+      {user ? (
+        <button type="button" onClick={logout} className={mutedClass}>
+          Salir ({user.name ?? user.email})
+        </button>
+      ) : (
+        <Link href="/login" className={mutedClass}>
+          Acceder
+        </Link>
+      )}
     </nav>
   );
 }

@@ -6,7 +6,7 @@ Tienda online de ejemplo con catálogo de frutas, carrito y flujo de compra simu
 
 ## Estado
 
-Fase 1C (calidad demo): seed rico, rate limit básico en API, validación de email en checkout guest, polish de tienda y smoke E2E local con Playwright.
+Fase 1C+: seed rico, login demo (CUSTOMER/ADMIN), admin de pedidos con ajuste de peso, filtros de catálogo, rate limit, checkout guest o autenticado, smoke E2E local.
 
 ## Setup local
 
@@ -32,11 +32,14 @@ El seed carga **50 frutas con fotos** (Unsplash) para una demo visual de e-comme
 | Catálogo | http://localhost:3000/catalog |
 | Cesta | http://localhost:3000/cart |
 | Checkout | http://localhost:3000/checkout |
+| Login | http://localhost:3000/login |
+| Admin pedidos | http://localhost:3000/admin/orders |
 | Admin productos | http://localhost:3000/admin/products |
 | Admin import CSV | http://localhost:3000/admin/import |
 | API health | http://localhost:4000/health |
 
-Cuentas demo (tras seed): `admin@e-fruit.demo` / `admin123`, `cliente@e-fruit.demo` / `cliente123`.
+Cuentas demo (tras seed, vía `/login`): `admin@e-fruit.demo` / `admin123`, `cliente@e-fruit.demo` / `cliente123`.
+El admin de la UI usa sesión firmada (no token público en el browser).
 
 ## Flujo demo feliz
 

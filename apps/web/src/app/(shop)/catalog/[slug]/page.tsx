@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AddToCartButton } from '@/components/add-to-cart-button';
+import { ProductImage } from '@/components/product-image';
 import { api, formatUnitPrice } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -28,20 +28,12 @@ export default async function ProductDetailPage({ params }: Props) {
     <main className="mx-auto max-w-5xl px-6 py-12">
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-white/70 ring-1 ring-black/5">
-          {product.imageUrl ? (
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-[color:var(--muted)]">
-              Sin foto
-            </div>
-          )}
+          <ProductImage
+            src={product.imageUrl}
+            alt={product.name}
+            priority
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
         </div>
 
         <div>
@@ -66,7 +58,8 @@ export default async function ProductDetailPage({ params }: Props) {
               <dd className="text-lg font-medium">{formatUnitPrice(product)}</dd>
               {product.saleMode === 'WEIGHT' ? (
                 <dd className="text-xs text-[color:var(--muted)]">
-                  Precio estimado; el peso final puede ajustarse.
+                  El €/{product.unitLabel} es fijo; el total de la línea es estimado hasta pesar el
+                  producto.
                 </dd>
               ) : null}
             </div>

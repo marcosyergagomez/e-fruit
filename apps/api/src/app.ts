@@ -2,7 +2,9 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { toErrorResponse } from './lib/error-handler.js';
 import { adminCatalogRoutes } from './routes/admin/catalog.js';
+import { adminOrderRoutes } from './routes/admin/orders.js';
 import { adminProductRoutes } from './routes/admin/products.js';
+import { authRoutes } from './routes/auth.js';
 import { cartRoutes } from './routes/cart.js';
 import { categoryRoutes } from './routes/categories.js';
 import { checkoutRoutes } from './routes/checkout.js';
@@ -17,7 +19,15 @@ export function createApp() {
     '*',
     cors({
       origin: process.env.API_CORS_ORIGIN ?? 'http://localhost:3000',
-      allowHeaders: ['Content-Type', 'Authorization', 'x-guest-key', 'x-demo-role', 'x-filename'],
+      allowHeaders: [
+        'Content-Type',
+        'Authorization',
+        'x-guest-key',
+        'x-demo-role',
+        'x-filename',
+        'Idempotency-Key',
+        'x-order-token',
+      ],
       exposeHeaders: ['x-guest-key'],
     }),
   );
@@ -25,6 +35,7 @@ export function createApp() {
   app.onError((err, c) => toErrorResponse(err, c));
 
   app.route('/health', healthRoutes);
+  app.route('/auth', authRoutes);
   app.route('/products', productRoutes);
   app.route('/categories', categoryRoutes);
   app.route('/cart', cartRoutes);
@@ -32,6 +43,7 @@ export function createApp() {
   app.route('/orders', orderRoutes);
   app.route('/admin/products', adminProductRoutes);
   app.route('/admin/catalog', adminCatalogRoutes);
+  app.route('/admin/orders', adminOrderRoutes);
 
   app.get('/', (c) =>
     c.json({
@@ -43,4 +55,5 @@ export function createApp() {
 
   return app;
 }
+
 

@@ -124,12 +124,18 @@ export class CartRepository {
     });
   }
 
-  async clearItems(cartId: string): Promise<void> {
-    await prisma.cartItem.deleteMany({ where: { cartId } });
+  async clearItems(
+    cartId: string,
+    client: Prisma.TransactionClient | typeof prisma = prisma,
+  ): Promise<void> {
+    await client.cartItem.deleteMany({ where: { cartId } });
   }
 
-  async touch(cartId: string): Promise<void> {
-    await prisma.cart.update({
+  async touch(
+    cartId: string,
+    client: Prisma.TransactionClient | typeof prisma = prisma,
+  ): Promise<void> {
+    await client.cart.update({
       where: { id: cartId },
       data: { updatedAt: new Date() },
     });
