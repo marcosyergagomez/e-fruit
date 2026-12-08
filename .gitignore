@@ -22,4 +22,5 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+.cursor/
 *.swp
