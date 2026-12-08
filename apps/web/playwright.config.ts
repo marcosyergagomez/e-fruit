@@ -1,8 +1,7 @@
 /**
- * Playwright config for local smoke E2E (Phase 1C).
- * Callers: `pnpm --filter @e-fruit/web test:e2e` / root `pnpm test:e2e`.
- * Skips when API unhealthy — not required in CI without Postgres.
- * User: "Prefer adding playwright to apps/web with one test marked to skip if API unhealthy."
+ * Playwright config for smoke E2E (local + CI job).
+ * Callers: `pnpm --filter @e-fruit/web test:e2e` / root `pnpm test:e2e` / GitHub Actions e2e.
+ * Local skips if API unhealthy; CI fails hard (see smoke.spec.ts).
  */
 import { defineConfig, devices } from '@playwright/test';
 

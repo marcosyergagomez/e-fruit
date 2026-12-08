@@ -1,12 +1,11 @@
 /**
- * Smoke E2E: home + catalog when API is healthy.
- * Callers: playwright via apps/web test:e2e.
- * Checks GET {API}/health; skips if unhealthy (no CI fail without Postgres).
- * User: "one test marked to skip if API unhealthy" / "Prefer adding playwright to apps/web".
+ * Smoke E2E: home + catalog + happy checkout when API is healthy.
+ * Local: skips if API unhealthy. CI / E2E_REQUIRE_API=1: fails hard instead of skip.
  */
 import { test, expect } from '@playwright/test';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const requireApi = process.env.CI === 'true' || process.env.E2E_REQUIRE_API === '1';
 
 async function isApiHealthy(): Promise<boolean> {
   try {
@@ -19,9 +18,18 @@ async function isApiHealthy(): Promise<boolean> {
   }
 }
 
+async function ensureApiReady(): Promise<void> {
+  const ok = await isApiHealthy();
+  if (ok) return;
+  if (requireApi) {
+    throw new Error(`API unhealthy at ${apiUrl}/health — required in CI`);
+  }
+  test.skip(true, `API unhealthy at ${apiUrl}/health — skip local smoke`);
+}
+
 test.describe('storefront smoke', () => {
   test('home and catalog load when API is healthy', async ({ page }) => {
-    test.skip(!(await isApiHealthy()), `API unhealthy at ${apiUrl}/health — skip local smoke`);
+    await ensureApiReady();
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'e-fruit' })).toBeVisible();
@@ -32,17 +40,27 @@ test.describe('storefront smoke', () => {
   });
 
   test('happy path add to cart and checkout when catalog has products', async ({ page }) => {
-    test.skip(!(await isApiHealthy()), `API unhealthy at ${apiUrl}/health — skip local smoke`);
+    await ensureApiReady();
 
     await page.goto('/catalog');
     await expect(page.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
 
     const firstProduct = page.locator('main ul li a').first();
-    test.skip((await firstProduct.count()) === 0, 'No catalog products — seed required');
+    if ((await firstProduct.count()) === 0) {
+      if (requireApi) {
+        throw new Error('No catalog products — seed required in CI');
+      }
+      test.skip(true, 'No catalog products — seed required');
+    }
 
     await firstProduct.click();
     const addButton = page.getByRole('button', { name: 'Añadir a la cesta' });
-    test.skip(!(await addButton.isEnabled()), 'First catalog product has no sellable stock');
+    if (!(await addButton.isEnabled())) {
+      if (requireApi) {
+        throw new Error('First catalog product has no sellable stock');
+      }
+      test.skip(true, 'First catalog product has no sellable stock');
+    }
     await addButton.click();
     await page.getByRole('button', { name: 'Ver cesta' }).click();
     await expect(page.getByRole('heading', { name: 'Cesta' })).toBeVisible();

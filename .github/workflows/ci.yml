@@ -43,10 +43,86 @@ jobs:
       - run: pnpm --filter @e-fruit/web lint
       - run: pnpm --filter @e-fruit/api lint
       - run: pnpm --filter @e-fruit/shared lint
-      # Unit tests (no DB). Playwright E2E remains local-only via `pnpm test:e2e`.
+      # Unit tests (no DB). E2E runs in the separate `e2e` job.
       - run: pnpm --filter @e-fruit/api test
       - run: pnpm --filter @e-fruit/shared test
       - name: API integration tests
         run: pnpm --filter @e-fruit/api test:integration
         env:
           RUN_INTEGRATION: '1'
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: efruit
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/efruit?schema=public
+      AUTH_SECRET: ci-e2e-auth-secret-not-for-production
+      DEMO_ADMIN_TOKEN: demo-admin
+      API_PORT: '4000'
+      API_CORS_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @e-fruit/shared build
+      - name: Generate Prisma client
+        working-directory: packages/db
+        run: pnpm generate
+      - run: pnpm --filter @e-fruit/db build
+      - name: Migrate database
+        working-directory: packages/db
+        run: pnpm exec prisma migrate deploy
+      - name: Seed demo catalog
+        run: pnpm db:seed
+      - name: Build API
+        run: pnpm --filter @e-fruit/api build
+      - name: Start API
+        run: |
+          pnpm --filter @e-fruit/api start &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/health >/dev/null; then
+              echo "API ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API failed to become healthy"
+          exit 1
+      - name: Build web
+        run: pnpm --filter @e-fruit/web build
+      - name: Start web
+        run: |
+          pnpm --filter @e-fruit/web start &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3000 >/dev/null; then
+              echo "Web ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Web failed to become ready"
+          exit 1
+      - name: Install Playwright Chromium
+        run: pnpm --filter @e-fruit/web test:e2e:install
+      - name: Run Playwright smoke
+        run: pnpm --filter @e-fruit/web test:e2e
+        env:
+          CI: 'true'

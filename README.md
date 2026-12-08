@@ -99,7 +99,7 @@ pnpm --filter @e-fruit/web test:e2e:install
 pnpm test:e2e
 ```
 
-CI (GitHub Actions): Postgres 16 → `migrate deploy` → typecheck/lint → unit + integración. E2E aún no en CI.
+CI (GitHub Actions): job `checks` (Postgres → migrate → typecheck/lint → unit + integración) y job `e2e` (seed → API + web → Playwright smoke; falla si API unhealthy).
 
 ## Documentación
 

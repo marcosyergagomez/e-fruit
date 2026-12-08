@@ -84,7 +84,7 @@ Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; 
 
 E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación); deploy demo.
 
-**Estado:** implementado en local — seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory en `POST /checkout`, `POST /cart/items` y `POST /admin/catalog/import`, `guestEmail` con Zod email, nav tienda consistente, smoke Playwright en `apps/web` (skip si API unhealthy; no en CI). CI corre unit tests + tests de integración API con Postgres (FIFO/checkout; `RUN_INTEGRATION=1`). CSV muestra en `docs/samples/catalog-sample.csv`. Deploy demo público pendiente.
+**Estado:** seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory, `guestEmail` Zod, nav tienda, smoke Playwright en `apps/web` (skip local si API unhealthy; en CI falla). CI: unit + integración API con Postgres + job E2E (seed + API/web + Playwright). CSV muestra en `docs/samples/catalog-sample.csv`. Deploy demo público pendiente.
 
 ### Fase 2 — Agente IA
 
