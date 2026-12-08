@@ -35,6 +35,7 @@ jobs:
       - name: Generate Prisma client
         working-directory: packages/db
         run: pnpm generate
+      - run: pnpm --filter @e-fruit/db build
       - name: Migrate database
         working-directory: packages/db
         run: pnpm exec prisma migrate deploy
