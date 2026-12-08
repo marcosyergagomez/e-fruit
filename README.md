@@ -6,7 +6,17 @@ Demo de ecommerce de frutería para portfolio y demos con clientes.
 
 Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2 (planificada): asistente LLM+RAG de solo lectura.
 
-**Demo pública:** [https://marcosyergagomez.com/efruit](https://marcosyergagomez.com/efruit) (catálogo con seed). Admin → Emails muestra la confirmación mock.
+**Demo pública:** [https://marcosyergagomez.com/efruit](https://marcosyergagomez.com/efruit) (catálogo con seed de 50 productos). Admin → Emails muestra la confirmación mock.
+
+## Capturas
+
+| Inicio | Catálogo |
+| --- | --- |
+| ![Inicio](docs/screenshots/home.png) | ![Catálogo](docs/screenshots/catalog.png) |
+
+| Cesta | Emails mock |
+| --- | --- |
+| ![Cesta](docs/screenshots/cart.png) | ![Emails](docs/screenshots/emails.png) |
 
 ## Qué demuestra
 
