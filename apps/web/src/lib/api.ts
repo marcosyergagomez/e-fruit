@@ -121,6 +121,19 @@ export type OrderDto = {
   createdAt: string;
 };
 
+export type MockEmailDto = {
+  id: string;
+  to: string;
+  subject: string;
+  template: string;
+  payload: {
+    orderNumber?: string;
+    accessToken?: string;
+    totalCents?: number;
+  };
+  createdAt: string;
+};
+
 export type OrderListResponse = {
   items: OrderDto[];
   total: number;
@@ -315,4 +328,6 @@ export const api = {
       admin: true,
       body: JSON.stringify({ fulfilledQuantity }),
     }),
+  adminListEmails: (limit = 50) =>
+    apiFetch<{ items: MockEmailDto[] }>(`/admin/emails?limit=${limit}`, { admin: true }),
 };

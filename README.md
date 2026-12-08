@@ -6,7 +6,7 @@ Demo de ecommerce de frutería para portfolio y demos con clientes.
 
 Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2 (planificada): asistente LLM+RAG de solo lectura.
 
-**Demo pública:** URL en hosting aún pendiente de cuentas; scaffolding listo con `docker compose up --build` (ver [`docs/integrations/deploy.md`](docs/integrations/deploy.md)).
+**Demo pública:** [https://marcosyergagomez.com/efruit](https://marcosyergagomez.com/efruit) (catálogo con seed). Admin → Emails muestra la confirmación mock.
 
 ## Qué demuestra
 
@@ -105,7 +105,7 @@ CI (GitHub Actions): job `checks` (Postgres → migrate → typecheck/lint → u
 
 - [Guía de proyecto y fases](docs/PROJECT.md)
 - [Hoja de catálogo CSV](docs/catalog-sheet.md)
-- [Integraciones](docs/integrations/) — PostgreSQL, Unsplash, email mock
+- [Integraciones](docs/integrations/) — PostgreSQL, Unsplash, email mock, deploy
 - [AGENTS.md](AGENTS.md) · [API](apps/api/AGENTS.md) · [Web](apps/web/AGENTS.md)
 
 ## Autor

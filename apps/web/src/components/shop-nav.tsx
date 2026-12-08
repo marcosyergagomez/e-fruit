@@ -5,6 +5,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { clearSession, getSessionUser, type SessionUser } from '@/lib/session';
 
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function ShopNav({ showBrand = true, tone = 'default' }: Props) {
+  const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const brandClass =
     tone === 'light'
@@ -36,7 +38,8 @@ export function ShopNav({ showBrand = true, tone = 'default' }: Props) {
   function logout() {
     clearSession();
     setUser(null);
-    window.location.href = '/';
+    router.push('/');
+    router.refresh();
   }
 
   return (

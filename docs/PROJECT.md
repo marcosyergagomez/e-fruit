@@ -84,7 +84,7 @@ Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; 
 
 E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación); deploy demo.
 
-**Estado:** seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory, `guestEmail` Zod, nav tienda, smoke Playwright en `apps/web` (skip local si API unhealthy; en CI falla). CI: unit + integración API con Postgres + job E2E (seed + API/web + Playwright). CSV muestra en `docs/samples/catalog-sample.csv`. Scaffolding deploy (`docker-compose` + Dockerfiles) en `docs/integrations/deploy.md`; URL pública pendiente de hosting.
+**Estado:** seed multi-categoría (UNIT+WEIGHT + lotes FIFO), rate limit in-memory, `guestEmail` Zod, nav tienda, smoke Playwright en `apps/web` (skip local si API unhealthy; en CI falla). CI: unit + integración API con Postgres + job E2E (seed + API/web + Playwright). CSV muestra en `docs/samples/catalog-sample.csv`. Demo pública en `https://marcosyergagomez.com/efruit` (`deploy/docker-compose.prod.yml`, Caddy del VPS). Bandeja mock en `/admin/emails`.
 
 ### Fase 2 — Agente IA
 

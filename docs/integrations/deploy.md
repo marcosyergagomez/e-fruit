@@ -27,6 +27,13 @@ docker compose up --build
 
 El servicio `migrate` aplica Prisma migrations y el seed demo una vez; `api` y `web` dependen de ello.
 
+## Demo pública
+
+- URL: `https://marcosyergagomez.com/efruit`
+- API: `https://marcosyergagomez.com/efruit/api`
+- Compose: `deploy/docker-compose.prod.yml` en `/opt/efruit` (red `efruit_default`, Caddy ya existente).
+- `NEXT_PUBLIC_BASE_PATH=/efruit` se fija en el build de la web.
+
 ## Hosting sugerido (manual)
 
 - **Web:** Vercel / Netlify (Next.js) apuntando `NEXT_PUBLIC_API_URL` a la API pública.

@@ -1,0 +1,81 @@
+# Production demo behind Caddy at https://marcosyergagomez.com/efruit
+# Network is created by Compose; attach the existing Caddy container to efruit_default.
+# Secrets live in /opt/efruit/.env on the VPS (not committed).
+
+name: efruit
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: efruit
+    volumes:
+      - efruit_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d efruit']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      default:
+        aliases: [efruit-db]
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/efruit?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+    networks:
+      default:
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/efruit?schema=public
+      API_PORT: '4000'
+      API_CORS_ORIGIN: https://marcosyergagomez.com
+      AUTH_SECRET: ${AUTH_SECRET}
+      DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN}
+      NODE_ENV: production
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      default:
+        aliases: [efruit-api]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://marcosyergagomez.com/efruit/api
+        NEXT_PUBLIC_BASE_PATH: /efruit
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: https://marcosyergagomez.com/efruit/api
+      NEXT_PUBLIC_BASE_PATH: /efruit
+    depends_on:
+      - api
+    networks:
+      default:
+        aliases: [efruit-web]
+
+volumes:
+  efruit_pg:
+
+networks:
+  default:
+    name: efruit_default

@@ -11,7 +11,9 @@ RUN pnpm install --frozen-lockfile --filter @e-fruit/web...
 
 FROM deps AS build
 ARG NEXT_PUBLIC_API_URL=http://localhost:4000
+ARG NEXT_PUBLIC_BASE_PATH=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 RUN pnpm --filter @e-fruit/shared build \

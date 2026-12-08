@@ -46,6 +46,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link href="/admin/import" className="text-[color:var(--accent)] hover:underline">
               Import CSV
             </Link>
+            <Link href="/admin/emails" className="text-[color:var(--accent)] hover:underline">
+              Emails
+            </Link>
             <Link href="/catalog" className="text-[color:var(--muted)] hover:underline">
               Tienda
             </Link>
