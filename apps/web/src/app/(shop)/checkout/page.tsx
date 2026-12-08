@@ -1,0 +1,128 @@
+/**
+ * /checkout — guest email + simulated payment. Caller: /cart CTA.
+ * API: POST /checkout. Phase 1B; no real gateway / secrets.
+ * User: Implement Phase 1B… continue under their authorship.
+ */
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { api, formatMoneyCents, type CartDto } from '@/lib/api';
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const [cart, setCart] = useState<CartDto | null>(null);
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const next = await api.getCart();
+        setCart(next);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'No se pudo cargar la cesta');
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) {
+      setError('Introduce un email para el pedido invitado');
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const order = await api.checkout(email.trim());
+      router.push(`/orders/${order.orderNumber}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Checkout fallido');
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-xl px-6 py-12">
+      <header className="mb-8">
+        <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
+        <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">Checkout</h1>
+        <p className="mt-2 text-[color:var(--muted)]">
+          Pago simulado: al confirmar, el pedido pasa a pagado sin pasarela real.
+        </p>
+      </header>
+
+      {loading ? <p className="text-[color:var(--muted)]">Cargando…</p> : null}
+
+      {!loading && cart && cart.items.length === 0 ? (
+        <p className="text-[color:var(--muted)]">
+          La cesta está vacía.{' '}
+          <Link href="/catalog" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
+            Volver al catálogo
+          </Link>
+        </p>
+      ) : null}
+
+      {cart && cart.items.length > 0 ? (
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
+          <ul className="divide-y divide-[color:var(--muted)]/20 text-sm">
+            {cart.items.map((item) => (
+              <li key={item.productId} className="flex justify-between gap-4 py-3">
+                <span>
+                  {item.product.name} × {item.quantity} {item.product.unitLabel}
+                  {item.isEstimate ? ' (est.)' : ''}
+                </span>
+                <span>{formatMoneyCents(item.lineCents)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <p className="text-lg">
+            Total: <span className="font-medium">{formatMoneyCents(cart.subtotalCents)}</span>
+          </p>
+
+          <label className="flex flex-col gap-1 text-sm">
+            <span>Email (invitado)</span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              className="border border-[color:var(--muted)]/30 bg-transparent px-3 py-2"
+              placeholder="tu@email.com"
+            />
+          </label>
+
+          {error ? (
+            <p className="text-sm text-red-800" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="bg-[color:var(--accent)] px-4 py-2 text-sm text-white disabled:opacity-50"
+            >
+              {submitting ? 'Procesando…' : 'Pagar (simulado)'}
+            </button>
+            <Link
+              href="/cart"
+              className="border border-[color:var(--accent)] px-4 py-2 text-sm text-[color:var(--accent)]"
+            >
+              Volver a la cesta
+            </Link>
+          </div>
+        </form>
+      ) : null}
+    </main>
+  );
+}

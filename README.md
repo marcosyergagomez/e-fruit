@@ -6,7 +6,7 @@ Tienda online de ejemplo con catálogo de frutas, carrito y flujo de compra simu
 
 ## Estado
 
-Fase 0 en curso: monorepo TypeScript con `apps/web`, `apps/api`, `packages/db` y `packages/shared`.
+Fase 1B: catálogo + cesta guest + checkout con pago simulado (`/cart`, `/checkout`, `/orders/[orderNumber]`).
 
 ## Setup local
 

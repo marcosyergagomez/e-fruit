@@ -3,8 +3,11 @@ import { cors } from 'hono/cors';
 import { toErrorResponse } from './lib/error-handler.js';
 import { adminCatalogRoutes } from './routes/admin/catalog.js';
 import { adminProductRoutes } from './routes/admin/products.js';
+import { cartRoutes } from './routes/cart.js';
 import { categoryRoutes } from './routes/categories.js';
+import { checkoutRoutes } from './routes/checkout.js';
 import { healthRoutes } from './routes/health.js';
+import { orderRoutes } from './routes/orders.js';
 import { productRoutes } from './routes/products.js';
 
 export function createApp() {
@@ -14,6 +17,8 @@ export function createApp() {
     '*',
     cors({
       origin: process.env.API_CORS_ORIGIN ?? 'http://localhost:3000',
+      allowHeaders: ['Content-Type', 'Authorization', 'x-guest-key', 'x-demo-role', 'x-filename'],
+      exposeHeaders: ['x-guest-key'],
     }),
   );
 
@@ -22,6 +27,9 @@ export function createApp() {
   app.route('/health', healthRoutes);
   app.route('/products', productRoutes);
   app.route('/categories', categoryRoutes);
+  app.route('/cart', cartRoutes);
+  app.route('/checkout', checkoutRoutes);
+  app.route('/orders', orderRoutes);
   app.route('/admin/products', adminProductRoutes);
   app.route('/admin/catalog', adminCatalogRoutes);
 
@@ -29,7 +37,7 @@ export function createApp() {
     c.json({
       name: 'e-fruit-api',
       version: '0.1.0',
-      phase: 1,
+      phase: '1B',
     }),
   );
 

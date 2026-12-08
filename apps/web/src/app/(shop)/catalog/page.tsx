@@ -26,9 +26,14 @@ export default async function CatalogPage() {
             Productos publicados. Precio por unidad o por peso (€/ud vs €/kg).
           </p>
         </div>
-        <Link href="/" className="text-sm text-[color:var(--accent)] underline-offset-4 hover:underline">
-          Inicio
-        </Link>
+        <nav className="flex gap-4 text-sm">
+          <Link href="/cart" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
+            Cesta
+          </Link>
+          <Link href="/" className="text-[color:var(--accent)] underline-offset-4 hover:underline">
+            Inicio
+          </Link>
+        </nav>
       </header>
 
       {error ? (

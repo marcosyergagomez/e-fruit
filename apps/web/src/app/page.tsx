@@ -11,12 +11,18 @@ export default function Home() {
           e-fruit
         </h1>
         <p className="max-w-xl text-lg text-[color:var(--muted)]">
-          Plantilla de e-commerce de productos frescos. Fase 1A: catálogo público y admin
-          (CRUD + import CSV). Próximo: cesta y checkout simulado.
+          Plantilla de e-commerce de productos frescos. Fase 1B: catálogo, cesta (unidad/peso) y
+          checkout con pago simulado.
         </p>
         <nav className="flex flex-wrap gap-4 text-sm">
           <Link href="/catalog" className="bg-[color:var(--accent)] px-4 py-2 text-white">
             Catálogo
+          </Link>
+          <Link
+            href="/cart"
+            className="border border-[color:var(--accent)] px-4 py-2 text-[color:var(--accent)]"
+          >
+            Cesta
           </Link>
           <Link
             href="/admin/products"

@@ -78,6 +78,8 @@ Modelo Product/Category/Lot; import sheet; CRUD admin; publicación de catálogo
 
 Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; checkout; pedidos; pago simulado; emails opcionales mock.
 
+**Estado:** cesta guest (`x-guest-key` / localStorage), checkout simulado (`Payment SIMULATED` → `Order PAID`), confirmación por `orderNumber`. Auth de clientes registrada y emails mock pendientes.
+
 ### Fase 1C — Calidad demo
 
 E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación); deploy demo.

@@ -57,7 +57,23 @@ export const catalogSheetRowSchema = z.object({
   status: productStatusSchema.optional(),
 });
 
+export const cartItemInputSchema = z.object({
+  productId: z.string().cuid(),
+  quantity: z.number().positive(),
+});
+
+export const cartItemUpdateSchema = z.object({
+  quantity: z.number().positive(),
+});
+
+export const checkoutBodySchema = z.object({
+  guestEmail: z.string().email().optional(),
+});
+
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export type CatalogSheetRow = z.infer<typeof catalogSheetRowSchema>;
+export type CartItemInput = z.infer<typeof cartItemInputSchema>;
+export type CartItemUpdateInput = z.infer<typeof cartItemUpdateSchema>;
+export type CheckoutBody = z.infer<typeof checkoutBodySchema>;

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AddToCartButton } from '@/components/add-to-cart-button';
 import { api, formatUnitPrice } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -73,6 +74,8 @@ export default async function ProductDetailPage({ params }: Props) {
       {product.description ? (
         <p className="mt-8 max-w-prose text-[color:var(--muted)]">{product.description}</p>
       ) : null}
+
+      <AddToCartButton product={product} />
     </main>
   );
 }
