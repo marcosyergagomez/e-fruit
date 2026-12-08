@@ -86,10 +86,14 @@ export const productUpdateSchema = z
     }
   });
 
+export const productListSortSchema = z.enum(['featured', 'name', 'price_asc', 'price_desc']);
+
 export const productListQuerySchema = z.object({
   status: productStatusSchema.optional(),
   categoryId: z.string().cuid().optional(),
+  saleMode: saleModeSchema.optional(),
   q: z.string().max(120).optional(),
+  sort: productListSortSchema.default('featured'),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(50),
 });

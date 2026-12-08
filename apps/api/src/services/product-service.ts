@@ -36,6 +36,37 @@ export type ProductDto = {
   updatedAt: string;
 };
 
+/** Commercial demo ranking: seasonal picks first, then category priority, then name. */
+const FEATURED_SKUS = [
+  'FRUT-017',
+  'FRUT-022',
+  'FRUT-001',
+  'FRUT-009',
+  'FRUT-028',
+  'FRUT-026',
+  'FRUT-047',
+  'FRUT-030',
+  'FRUT-019',
+  'FRUT-020',
+  'FRUT-040',
+  'FRUT-004',
+];
+const CATEGORY_PRIORITY: Record<string, number> = {
+  'frutos-rojos': 1,
+  citricos: 2,
+  'frutas-pepita': 3,
+  tropicales: 4,
+  'frutas-hueso': 5,
+  melones: 6,
+};
+
+function featuredRank(product: ProductWithLots): number {
+  const skuIdx = FEATURED_SKUS.indexOf(product.sku);
+  const featured = skuIdx === -1 ? 1000 : skuIdx;
+  const cat = CATEGORY_PRIORITY[product.category?.slug ?? ''] ?? 50;
+  return featured * 1000 + cat * 10;
+}
+
 function toDto(product: ProductWithLots): ProductDto {
   return {
     id: product.id,
@@ -75,10 +106,42 @@ export class ProductService {
 
   private async list(query: ProductListQuery) {
     const skip = (query.page - 1) * query.pageSize;
+    const sort = query.sort ?? 'featured';
+
+    if (sort === 'featured') {
+      const { items, total } = await productRepository.findMany({
+        status: query.status,
+        categoryId: query.categoryId,
+        saleMode: query.saleMode,
+        q: query.q,
+        skip: 0,
+        take: 500,
+      });
+      const ranked = [...items].sort((a, b) => {
+        const byRank = featuredRank(a) - featuredRank(b);
+        return byRank !== 0 ? byRank : a.name.localeCompare(b.name, 'es');
+      });
+      return {
+        items: ranked.slice(skip, skip + query.pageSize).map(toDto),
+        total,
+        page: query.page,
+        pageSize: query.pageSize,
+      };
+    }
+
+    const orderBy =
+      sort === 'price_asc'
+        ? { priceCents: 'asc' as const }
+        : sort === 'price_desc'
+          ? { priceCents: 'desc' as const }
+          : { name: 'asc' as const };
+
     const { items, total } = await productRepository.findMany({
       status: query.status,
       categoryId: query.categoryId,
+      saleMode: query.saleMode,
       q: query.q,
+      orderBy,
       skip,
       take: query.pageSize,
     });

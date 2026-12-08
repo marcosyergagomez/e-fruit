@@ -13,7 +13,9 @@ export type ProductWithLots = Product & {
 export type ProductListFilters = {
   status?: ProductStatus;
   categoryId?: string;
+  saleMode?: Product['saleMode'];
   q?: string;
+  orderBy?: Prisma.ProductOrderByWithRelationInput | Prisma.ProductOrderByWithRelationInput[];
   skip: number;
   take: number;
 };
@@ -27,6 +29,9 @@ export class ProductRepository {
     }
     if (filters.categoryId) {
       where.categoryId = filters.categoryId;
+    }
+    if (filters.saleMode) {
+      where.saleMode = filters.saleMode;
     }
     if (filters.q) {
       where.OR = [
@@ -50,7 +55,7 @@ export class ProductRepository {
             },
           },
         },
-        orderBy: { name: 'asc' },
+        orderBy: filters.orderBy ?? { name: 'asc' },
         skip: filters.skip,
         take: filters.take,
       }),

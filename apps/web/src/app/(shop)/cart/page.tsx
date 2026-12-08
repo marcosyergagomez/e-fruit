@@ -1,15 +1,17 @@
 /**
- * /cart — list/qty/remove/subtotal. Callers: home, product CTA.
- * API: GET/PATCH/DELETE /cart*. Phase 1C; no secrets.
+ * /cart — list/qty/remove/subtotal + sticky checkout CTA.
+ * API: GET/PATCH/DELETE /cart*. User: "Aplica correcciones TODO esto"
  */
 'use client';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCart } from '@/components/cart-provider';
 import { ProductImage } from '@/components/product-image';
 import { api, formatMoneyCents, type CartDto } from '@/lib/api';
 
 export default function CartPage() {
+  const { refreshCart } = useCart();
   const [cart, setCart] = useState<CartDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -20,12 +22,13 @@ export default function CartPage() {
     try {
       const next = await api.getCart();
       setCart(next);
+      await refreshCart();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo cargar la cesta');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [refreshCart]);
 
   useEffect(() => {
     void load();
@@ -39,11 +42,13 @@ export default function CartPage() {
     try {
       const next = await api.updateCartItem(productId, quantity);
       setCart(next);
+      await refreshCart();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'No se pudo actualizar';
       try {
         const next = await api.getCart();
         setCart(next);
+        await refreshCart();
       } catch {
         // keep previous cart UI if refresh fails
       }
@@ -57,8 +62,8 @@ export default function CartPage() {
     const existing = qtyTimers.current[productId];
     if (existing) {
       clearTimeout(existing);
-      delete qtyTimers.current[productId];
     }
+    delete qtyTimers.current[productId];
   }
 
   function scheduleQty(productId: string, raw: string) {
@@ -98,6 +103,7 @@ export default function CartPage() {
     try {
       const next = await api.removeCartItem(productId);
       setCart(next);
+      await refreshCart();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo eliminar');
     } finally {
@@ -105,8 +111,10 @@ export default function CartPage() {
     }
   }
 
+  const hasItems = Boolean(cart && cart.items.length > 0);
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-3xl px-6 py-12 pb-28 md:pb-12">
       <header className="mb-8">
         <p className="text-sm uppercase tracking-[0.2em] text-[color:var(--muted)]">Tienda</p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl tracking-tight">Cesta</h1>
@@ -135,18 +143,21 @@ export default function CartPage() {
       ) : null}
 
       {!loading && !error && cart && cart.items.length === 0 ? (
-        <div className="space-y-2">
-          <p className="text-[color:var(--muted)]">La cesta está vacía.</p>
+        <div className="space-y-3">
+          <p className="text-lg text-[color:var(--muted)]">Tu cesta está vacía</p>
+          <p className="text-sm text-[color:var(--muted)]">
+            Elige fruta del catálogo y vuelve aquí para confirmar el pedido.
+          </p>
           <Link
             href="/catalog"
-            className="inline-block text-[color:var(--accent)] underline-offset-4 hover:underline"
+            className="inline-block bg-[color:var(--accent)] px-4 py-2 text-sm text-white"
           >
             Ver catálogo
           </Link>
         </div>
       ) : null}
 
-      {cart && cart.items.length > 0 ? (
+      {hasItems && cart ? (
         <>
           <ul className="divide-y divide-[color:var(--muted)]/20">
             {cart.items.map((item) => (
@@ -217,7 +228,7 @@ export default function CartPage() {
             ))}
           </ul>
 
-          <div className="mt-8 border-t border-[color:var(--muted)]/20 pt-6">
+          <div className="mt-8 hidden border-t border-[color:var(--muted)]/20 pt-6 md:block">
             <p className="text-lg">
               Subtotal:{' '}
               <span className="font-medium">{formatMoneyCents(cart.subtotalCents)}</span>
@@ -234,6 +245,21 @@ export default function CartPage() {
             >
               Ir al checkout
             </Link>
+          </div>
+
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[color:var(--muted)]/20 bg-[color:var(--background)]/95 p-4 backdrop-blur-md md:hidden">
+            <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+              <p className="text-sm">
+                Subtotal{' '}
+                <span className="font-medium">{formatMoneyCents(cart.subtotalCents)}</span>
+              </p>
+              <Link
+                href="/checkout"
+                className="bg-[color:var(--accent)] px-4 py-2.5 text-sm text-white"
+              >
+                Ir al checkout
+              </Link>
+            </div>
           </div>
         </>
       ) : null}

@@ -238,12 +238,16 @@ export const api = {
     pageSize?: number;
     categoryId?: string;
     q?: string;
+    saleMode?: SaleMode;
+    sort?: 'featured' | 'name' | 'price_asc' | 'price_desc';
   }) => {
     const params = new URLSearchParams();
     if (query?.page) params.set('page', String(query.page));
     if (query?.pageSize) params.set('pageSize', String(query.pageSize));
     if (query?.categoryId) params.set('categoryId', query.categoryId);
     if (query?.q) params.set('q', query.q);
+    if (query?.saleMode) params.set('saleMode', query.saleMode);
+    if (query?.sort) params.set('sort', query.sort);
     const qs = params.toString();
     return apiFetch<ProductListResponse>(`/products${qs ? `?${qs}` : ''}`);
   },

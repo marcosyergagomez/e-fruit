@@ -67,7 +67,7 @@ test.describe('storefront smoke', () => {
 
     await page.getByRole('link', { name: 'Ir al checkout' }).click();
     await page.getByLabel('Email (invitado)').fill('e2e@example.com');
-    await page.getByRole('button', { name: 'Pagar (simulado)' }).click();
+    await page.getByRole('button', { name: 'Confirmar pedido' }).click();
     await expect(page.getByRole('heading', { name: /Pedido EF-/ })).toBeVisible({
       timeout: 15_000,
     });

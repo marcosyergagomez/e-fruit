@@ -4,13 +4,14 @@
  */
 import Link from 'next/link';
 import { ShopNav } from '@/components/shop-nav';
+import { SiteFooter } from '@/components/site-footer';
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1800&q=80';
 
 export default function Home() {
   return (
-    <main className="min-h-screen text-[color:var(--foreground)]">
+    <main className="flex min-h-screen flex-col text-[color:var(--foreground)]">
       <section className="relative min-h-[88vh] overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -44,6 +45,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </main>
   );
 }
