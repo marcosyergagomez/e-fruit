@@ -1,12 +1,45 @@
 ﻿# e-fruit
 
+[![CI](https://github.com/marcosyergagomez/e-fruit/actions/workflows/ci.yml/badge.svg)](https://github.com/marcosyergagomez/e-fruit/actions/workflows/ci.yml)
+
 Demo de ecommerce de frutería para portfolio y demos con clientes.
 
-Tienda online de ejemplo con catálogo de frutas, carrito y flujo de compra simulado. El dominio está modelado como plantilla reutilizable de e-commerce de productos frescos (venta por unidad y por peso, lotes con caducidad, import desde hoja de datos). En una fase posterior se añadirá un asistente LLM+RAG.
+Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2 (planificada): asistente LLM+RAG de solo lectura.
+
+**Demo pública:** pendiente de deploy (scaffolding en un tramo posterior).
+
+## Qué demuestra
+
+- Catálogo UNIT/WEIGHT, stock vendible por lotes, checkout guest o login demo
+- Pago simulado → pedido `PAID`, confirmación con `orderNumber` + token
+- Admin: CRUD productos, import CSV, fulfillment (estado + ajuste de peso)
+- Email mock in-memory tras checkout (`GET /admin/emails`)
+- CI verde: typecheck, unit, integración API con Postgres real
+
+## Stack
+
+| Capa | Tecnología |
+| --- | --- |
+| Storefront / admin | Next.js App Router, TypeScript, Tailwind |
+| API | Hono, servicios de dominio, Zod en el borde |
+| Datos | Prisma + PostgreSQL |
+| Contratos | `@e-fruit/shared` (schemas / enums) |
+| Monorepo | pnpm workspaces |
+
+## Arquitectura
+
+```text
+apps/web         → Next.js (storefront + admin)
+apps/api         → Hono API + domain/services/repos
+packages/db      → Prisma schema, migraciones, seed
+packages/shared  → Zod / tipos / enums de dominio
+```
+
+Flujo feliz: **catálogo → cesta (`x-guest-key`) → checkout simulado → pedido PAID → email mock**. Stock se reserva/confirma FIFO dentro de la misma transacción.
 
 ## Estado
 
-Fase 1C+: seed rico, login demo (CUSTOMER/ADMIN), admin de pedidos con ajuste de peso, filtros de catálogo, rate limit, checkout guest o autenticado, smoke E2E local.
+Fase 1C en curso: seed (50 frutas + fotos Unsplash), auth demo, rate limit, smoke Playwright local, CI con Postgres + tests de integración. Deploy público pendiente.
 
 ## Setup local
 
@@ -22,8 +55,6 @@ pnpm db:seed
 pnpm dev
 ```
 
-El seed carga **50 frutas con fotos** (Unsplash) para una demo visual de e-commerce.
-
 ## URLs demo (local)
 
 | Superficie | URL |
@@ -37,9 +68,9 @@ El seed carga **50 frutas con fotos** (Unsplash) para una demo visual de e-comme
 | Admin productos | http://localhost:3000/admin/products |
 | Admin import CSV | http://localhost:3000/admin/import |
 | API health | http://localhost:4000/health |
+| Bandeja email mock | `GET http://localhost:4000/admin/emails` (Bearer admin) |
 
 Cuentas demo (tras seed, vía `/login`): `admin@e-fruit.demo` / `admin123`, `cliente@e-fruit.demo` / `cliente123`.
-El admin de la UI usa sesión firmada (no token público en el browser).
 
 ## Flujo demo feliz
 
@@ -48,48 +79,35 @@ El admin de la UI usa sesión firmada (no token público en el browser).
 3. Revisar cantidades en [Cesta](http://localhost:3000/cart) → Checkout.
 4. Introducir email invitado válido y confirmar pago **simulado**.
 5. Ver confirmación en `/orders/[orderNumber]`.
-6. (Opcional) Admin → Importar CSV de ejemplo: [`docs/samples/catalog-sample.csv`](docs/samples/catalog-sample.csv).
+6. (Opcional) Admin → Importar CSV: [`docs/samples/catalog-sample.csv`](docs/samples/catalog-sample.csv).
+7. (Opcional) Inspeccionar email mock en `GET /admin/emails`.
 
 ## CI / testing
 
-- Unit (sin Postgres): `pnpm --filter @e-fruit/api test` y `pnpm --filter @e-fruit/shared test`.
-- Integración API (FIFO/checkout): requiere `RUN_INTEGRATION=1` y `DATABASE_URL` apuntando a Postgres migrado:
+- Unit (sin Postgres): `pnpm --filter @e-fruit/api test` · `pnpm --filter @e-fruit/shared test`
+- Integración API (FIFO/checkout):
 
 ```bash
-# Postgres local arriba + migrate aplicado
-# PowerShell: $env:RUN_INTEGRATION=1
+# Postgres migrado + flag
 RUN_INTEGRATION=1 pnpm --filter @e-fruit/api test:integration
 ```
 
-CI (GitHub Actions) levanta Postgres 16, aplica `prisma migrate deploy`, corre unit + integración. E2E no está en CI.
-
-## E2E (local, no CI)
-
-Playwright smoke en `apps/web`: se **omite** si `GET /health` no responde.
+- E2E local (Playwright; skip si API unhealthy):
 
 ```bash
 pnpm --filter @e-fruit/web test:e2e:install
-# Con `pnpm dev` en marcha:
 pnpm test:e2e
 ```
 
+CI (GitHub Actions): Postgres 16 → `migrate deploy` → typecheck/lint → unit + integración. E2E aún no en CI.
+
 ## Documentación
 
-- [Guía de proyecto y plan por fases](docs/PROJECT.md)
+- [Guía de proyecto y fases](docs/PROJECT.md)
 - [Hoja de catálogo CSV](docs/catalog-sheet.md)
-- [AGENTS.md](AGENTS.md) — reglas globales
-- [AGENTS.md backend](apps/api/AGENTS.md)
-- [AGENTS.md frontend](apps/web/AGENTS.md)
-
-## Arquitectura
-
-```text
-apps/web      → Next.js (storefront + admin)
-apps/api      → Hono API + domain services
-packages/db   → Prisma + PostgreSQL
-packages/shared → Zod / tipos compartidos
-```
+- [Integraciones](docs/integrations/) — PostgreSQL, Unsplash, email mock
+- [AGENTS.md](AGENTS.md) · [API](apps/api/AGENTS.md) · [Web](apps/web/AGENTS.md)
 
 ## Autor
 
-[marcosyergagomez](https://github.com/marcosyergagomez)
+[Marcos Yerga Gómez](https://github.com/marcosyergagomez)
