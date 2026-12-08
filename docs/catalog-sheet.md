@@ -8,6 +8,7 @@ Formato de importación masiva para Fase 1A. El admin envía el CSV a
 | Columna | Obligatoria | Descripción |
 | --- | --- | --- |
 | `sku` | sí | Identificador único del producto |
+| `imageUrl` | no | URL pública de la foto del producto |
 | `name` | sí | Nombre visible |
 | `category` | sí | Nombre de categoría (se crea/upsert por slug) |
 | `saleMode` | sí | `UNIT` o `WEIGHT` |

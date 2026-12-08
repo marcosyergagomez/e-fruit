@@ -15,6 +15,7 @@ export type ProductDto = {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
   categoryId: string | null;
   category: { id: string; name: string; slug: string } | null;
   saleMode: SaleMode;
@@ -62,6 +63,7 @@ export type CartItemDto = {
     sku: string;
     name: string;
     slug: string;
+    imageUrl: string | null;
     saleMode: SaleMode;
     unitLabel: string;
     priceCents: number;
@@ -163,7 +165,13 @@ export function formatUnitPrice(
 }
 
 export const api = {
-  listPublishedProducts: () => apiFetch<ProductListResponse>('/products'),
+  listPublishedProducts: (query?: { page?: number; pageSize?: number }) => {
+    const params = new URLSearchParams();
+    if (query?.page) params.set('page', String(query.page));
+    if (query?.pageSize) params.set('pageSize', String(query.pageSize));
+    const qs = params.toString();
+    return apiFetch<ProductListResponse>(`/products${qs ? `?${qs}` : ''}`);
+  },
   getProductBySlug: (slug: string) => apiFetch<ProductDto>(`/products/${slug}`),
   listCategories: () => apiFetch<{ items: CategoryDto[] }>('/categories'),
   getCart: () => apiFetch<CartDto>('/cart', { guest: true }),

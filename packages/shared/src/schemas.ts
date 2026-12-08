@@ -25,6 +25,7 @@ export const productCreateSchema = z.object({
   name: z.string().min(1).max(160),
   slug: z.string().min(1).max(180),
   description: z.string().max(4000).optional(),
+  imageUrl: z.string().url().optional().nullable(),
   categoryId: z.string().cuid().optional().nullable(),
   saleMode: saleModeSchema,
   unitLabel: z.string().min(1).max(32),
@@ -55,6 +56,7 @@ export const catalogSheetRowSchema = z.object({
   stock: z.number().nonnegative(),
   expiresAt: z.string().datetime().optional(),
   status: productStatusSchema.optional(),
+  imageUrl: z.string().url().optional().nullable(),
 });
 
 export const cartItemInputSchema = z.object({

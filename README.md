@@ -22,6 +22,8 @@ pnpm db:seed
 pnpm dev
 ```
 
+El seed carga **50 frutas con fotos** (Unsplash) para una demo visual de e-commerce.
+
 ## URLs demo (local)
 
 | Superficie | URL |

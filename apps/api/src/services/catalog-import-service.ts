@@ -94,6 +94,7 @@ function coerceRow(raw: Record<string, string>): unknown {
   const stockRaw = raw.stock ?? '';
   const statusRaw = raw.status?.trim();
   const expiresRaw = raw.expiresAt?.trim();
+  const imageRaw = raw.imageUrl?.trim();
 
   return {
     sku: raw.sku,
@@ -105,6 +106,7 @@ function coerceRow(raw: Record<string, string>): unknown {
     stock: stockRaw === '' ? NaN : Number(stockRaw),
     ...(expiresRaw ? { expiresAt: expiresRaw } : {}),
     ...(statusRaw ? { status: statusRaw.toUpperCase() } : {}),
+    ...(imageRaw ? { imageUrl: imageRaw } : {}),
   };
 }
 
@@ -203,6 +205,7 @@ export class CatalogImportService {
         sku: row.sku,
         name: row.name,
         slug: productSlug,
+        imageUrl: row.imageUrl ?? null,
         saleMode: row.saleMode,
         unitLabel: row.unitLabel,
         priceCents: row.priceCents,
@@ -214,6 +217,7 @@ export class CatalogImportService {
       {
         name: row.name,
         slug: productSlug,
+        ...(row.imageUrl !== undefined ? { imageUrl: row.imageUrl } : {}),
         saleMode: row.saleMode,
         unitLabel: row.unitLabel,
         priceCents: row.priceCents,

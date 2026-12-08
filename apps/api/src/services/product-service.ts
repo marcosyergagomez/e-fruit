@@ -21,6 +21,7 @@ export type ProductDto = {
   name: string;
   slug: string;
   description: string | null;
+  imageUrl: string | null;
   categoryId: string | null;
   category: { id: string; name: string; slug: string } | null;
   saleMode: ProductWithLots['saleMode'];
@@ -42,6 +43,7 @@ function toDto(product: ProductWithLots): ProductDto {
     name: product.name,
     slug: product.slug,
     description: product.description,
+    imageUrl: product.imageUrl,
     categoryId: product.categoryId,
     category: product.category,
     saleMode: product.saleMode,
@@ -132,6 +134,7 @@ export class ProductService {
       name: input.name,
       slug: input.slug,
       description: input.description,
+      imageUrl: input.imageUrl ?? null,
       saleMode: input.saleMode,
       unitLabel: input.unitLabel,
       priceCents: input.priceCents,
@@ -178,6 +181,7 @@ export class ProductService {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.slug !== undefined ? { slug: input.slug } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
       ...(input.saleMode !== undefined ? { saleMode: input.saleMode } : {}),
       ...(input.unitLabel !== undefined ? { unitLabel: input.unitLabel } : {}),
       ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),

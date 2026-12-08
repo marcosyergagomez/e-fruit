@@ -4,6 +4,7 @@
  */
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api, formatMoneyCents, type CartDto } from '@/lib/api';
@@ -105,17 +106,30 @@ export default function CartPage() {
                 key={item.productId}
                 className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <Link
-                    href={`/catalog/${item.product.slug}`}
-                    className="text-lg font-medium hover:text-[color:var(--accent)]"
-                  >
-                    {item.product.name}
-                  </Link>
-                  <p className="mt-1 text-sm text-[color:var(--muted)]">
-                    {formatMoneyCents(item.product.priceCents)}/{item.product.unitLabel}
-                    {item.isEstimate ? ' · estimado' : ''}
-                  </p>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white/70 ring-1 ring-black/5">
+                    {item.product.imageUrl ? (
+                      <Image
+                        src={item.product.imageUrl}
+                        alt={item.product.name}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div>
+                    <Link
+                      href={`/catalog/${item.product.slug}`}
+                      className="text-lg font-medium hover:text-[color:var(--accent)]"
+                    >
+                      {item.product.name}
+                    </Link>
+                    <p className="mt-1 text-sm text-[color:var(--muted)]">
+                      {formatMoneyCents(item.product.priceCents)}/{item.product.unitLabel}
+                      {item.isEstimate ? ' · estimado' : ''}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-2 text-sm">
