@@ -1,0 +1,22 @@
+{
+  "name": "e-fruit",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @e-fruit/web --filter @e-fruit/api dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @e-fruit/db generate",
+    "db:migrate": "pnpm --filter @e-fruit/db migrate",
+    "db:seed": "pnpm --filter @e-fruit/db seed",
+    "db:studio": "pnpm --filter @e-fruit/db studio",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  }
+}

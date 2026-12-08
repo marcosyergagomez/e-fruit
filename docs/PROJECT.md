@@ -66,6 +66,8 @@ Phase 2 RAG → API (read) + DB
 
 Monorepo, lint/format, CI básico, Prisma schema, seed, `.env.example`, README orientado a reclutadores.
 
+**Estado:** scaffold listo (`apps/web`, `apps/api`, `packages/db`, `packages/shared`). Migración inicial y seed preparados; falta aplicar contra PostgreSQL local/demo.
+
 ### Fase 1A — Catálogo y admin
 
 Modelo Product/Category/Lot; import sheet; CRUD admin; publicación de catálogo.

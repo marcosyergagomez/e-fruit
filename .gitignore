@@ -8,6 +8,11 @@ build/
 out/
 coverage/
 .turbo/
+*.tsbuildinfo
+
+# Prisma
+packages/db/prisma/*.db
+packages/db/prisma/*.db-journal
 
 # Env / secrets
 .env

@@ -6,7 +6,26 @@ Tienda online de ejemplo con catálogo de frutas, carrito y flujo de compra simu
 
 ## Estado
 
-Fase de foundations: guía de proyecto y reglas para agentes de coding listas. Scaffold de aplicación pendiente.
+Fase 0 en curso: monorepo TypeScript con `apps/web`, `apps/api`, `packages/db` y `packages/shared`.
+
+## Setup local
+
+Requisitos: Node 22+, pnpm 9, PostgreSQL.
+
+```bash
+pnpm install
+cp .env.example .env
+# Ajusta DATABASE_URL y luego:
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+- Storefront: http://localhost:3000
+- API: http://localhost:4000/health
+
+Cuentas demo (tras seed): `admin@e-fruit.demo` / `admin123`, `cliente@e-fruit.demo` / `cliente123`.
 
 ## Documentación
 
@@ -15,11 +34,11 @@ Fase de foundations: guía de proyecto y reglas para agentes de coding listas. S
 - [AGENTS.md backend](apps/api/AGENTS.md)
 - [AGENTS.md frontend](apps/web/AGENTS.md)
 
-## Arquitectura objetivo
+## Arquitectura
 
 ```text
 apps/web      → Next.js (storefront + admin)
-apps/api      → API HTTP + domain services
+apps/api      → Hono API + domain services
 packages/db   → Prisma + PostgreSQL
 packages/shared → Zod / tipos compartidos
 ```

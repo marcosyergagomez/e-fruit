@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @e-fruit/shared build
+      - name: Generate Prisma client
+        working-directory: packages/db
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/efruit?schema=public
+        run: pnpm generate
+      - run: pnpm -r typecheck
+      - run: pnpm --filter @e-fruit/web lint
+      - run: pnpm --filter @e-fruit/api lint
+      - run: pnpm --filter @e-fruit/shared lint
