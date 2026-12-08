@@ -1,0 +1,64 @@
+# Local/demo stack: Postgres + API + web.
+# Usage: docker compose up --build
+# First boot runs migrate+seed via the `migrate` service.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: efruit
+    ports:
+      - '5432:5432'
+    volumes:
+      - efruit_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d efruit']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/efruit?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/efruit?schema=public
+      API_PORT: '4000'
+      API_CORS_ORIGIN: http://localhost:3000
+      AUTH_SECRET: docker-compose-demo-secret-change-me
+      DEMO_ADMIN_TOKEN: demo-admin
+      NODE_ENV: production
+    ports:
+      - '4000:4000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+
+volumes:
+  efruit_pg:

@@ -6,7 +6,7 @@ Demo de ecommerce de frutería para portfolio y demos con clientes.
 
 Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2 (planificada): asistente LLM+RAG de solo lectura.
 
-**Demo pública:** pendiente de deploy (scaffolding en un tramo posterior).
+**Demo pública:** URL en hosting aún pendiente de cuentas; scaffolding listo con `docker compose up --build` (ver [`docs/integrations/deploy.md`](docs/integrations/deploy.md)).
 
 ## Qué demuestra
 
