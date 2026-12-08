@@ -78,7 +78,7 @@ Modelo Product/Category/Lot; import sheet; CRUD admin; publicación de catálogo
 
 Listado/detalle/filtros; cesta (unit+weight); auth (credenciales demo) + guest; checkout; pedidos; pago simulado; emails opcionales mock.
 
-**Estado:** cesta guest (`x-guest-key` / localStorage) o usuario autenticado; checkout simulado (`Payment SIMULATED` → `Order PAID`); confirmación por `orderNumber` + `accessToken`. Login demo CUSTOMER/ADMIN (`POST /auth/login`). Admin: productos (CRUD), import CSV, pedidos (transiciones + ajuste de peso). Emails mock pendientes.
+**Estado:** cesta guest (`x-guest-key` / localStorage) o usuario autenticado; checkout simulado (`Payment SIMULATED` → `Order PAID`); confirmación por `orderNumber` + `accessToken`. Login demo CUSTOMER/ADMIN (`POST /auth/login`). Admin: productos (CRUD), import CSV, pedidos (transiciones + ajuste de peso). Email mock in-memory tras checkout (`GET /admin/emails`; ver `docs/integrations/email-mock.md`).
 
 ### Fase 1C — Calidad demo
 

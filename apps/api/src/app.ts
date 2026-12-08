@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { toErrorResponse } from './lib/error-handler.js';
 import { adminCatalogRoutes } from './routes/admin/catalog.js';
+import { adminEmailRoutes } from './routes/admin/emails.js';
 import { adminOrderRoutes } from './routes/admin/orders.js';
 import { adminProductRoutes } from './routes/admin/products.js';
 import { authRoutes } from './routes/auth.js';
@@ -44,6 +45,7 @@ export function createApp() {
   app.route('/admin/products', adminProductRoutes);
   app.route('/admin/catalog', adminCatalogRoutes);
   app.route('/admin/orders', adminOrderRoutes);
+  app.route('/admin/emails', adminEmailRoutes);
 
   app.get('/', (c) =>
     c.json({

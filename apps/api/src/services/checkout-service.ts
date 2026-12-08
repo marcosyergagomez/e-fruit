@@ -20,6 +20,7 @@ import { cartService, type CartOwner } from './cart-service.js';
 import { calculateLinePrice } from './pricing-service.js';
 import { inventoryService, type FifoAllocation } from './inventory-service.js';
 import { isValidCartQuantity } from './cart-quantity.js';
+import { mockEmailService } from './mock-email-service.js';
 
 export type OrderItemDto = {
   id: string;
@@ -234,6 +235,7 @@ export class CheckoutService {
         return created;
       });
 
+      await this.sendConfirmationEmail(order);
       return toOrderDto(order);
     } catch (err) {
       if (
@@ -260,6 +262,36 @@ export class CheckoutService {
       throw new NotFoundError(`Order not found: ${orderNumber}`);
     }
     return toOrderDto(order);
+  }
+
+  /** Best-effort mock mail after commit — never fails checkout. */
+  private async sendConfirmationEmail(order: {
+    orderNumber: string;
+    accessToken: string;
+    totalCents: number;
+    guestEmail: string | null;
+    userId: string | null;
+  }): Promise<void> {
+    try {
+      let to = order.guestEmail?.trim() || null;
+      if (!to && order.userId) {
+        const user = await prisma.user.findUnique({
+          where: { id: order.userId },
+          select: { email: true },
+        });
+        to = user?.email ?? null;
+      }
+      if (!to) return;
+
+      mockEmailService.sendOrderConfirmation({
+        to,
+        orderNumber: order.orderNumber,
+        accessToken: order.accessToken,
+        totalCents: order.totalCents,
+      });
+    } catch (err) {
+      console.warn('[mock-email] failed to queue confirmation', err);
+    }
   }
 }
 
