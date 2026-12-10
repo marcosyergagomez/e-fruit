@@ -90,6 +90,8 @@ E2E flujos críticos; seed rico; hardening demo (rate limit básico, validación
 
 Ingesta RAG (productos, stock, SLAs entrega); chat UI; tool-calling a API de lectura; guardrails (solo lectura comercial); evaluación básica de respuestas.
 
+**Estado:** asistente **El Frutero** (`POST /chat` SSE + widget flotante). RAG en Postgres (`DocumentChunk` + pgvector), embeddings/chat con Gemini free (`GEMINI_API_KEY`). Tools de solo lectura con authz guest/CUSTOMER/ADMIN. Docs: `docs/integrations/gemini.md`, `docs/ai/delivery-sla.md`. Reindex: `pnpm db:rag-ingest` o `POST /admin/rag/reindex`.
+
 ### Fuera de alcance (por ahora)
 
 Pasarela real, multi-almacén, suscripciones, app móvil nativa, multi-tenant SaaS completo.

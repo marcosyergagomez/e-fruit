@@ -52,10 +52,11 @@ pnpm dev | pnpm build | pnpm lint | pnpm test | pnpm db:migrate | pnpm db:seed
 
 **Never:** pasarela de pago real sin requisito; borrar migraciones aplicadas; exponer secrets; inventar APIs externas.
 
-## Fase 2 (no implementar hasta que se pida)
+## Fase 2 — El Frutero (implementado)
 
-Agente chat LLM+RAG solo lectura sobre precios/stock/entrega; tools → API;
-sin mutar pedidos/stock desde el LLM sin diseño explícito.
+Agente chat LLM+RAG solo lectura sobre precios/stock/entrega (+ pedidos propios / admin);
+tools → services API; sin mutar pedidos/stock desde el LLM. Orquestación en `apps/api`
+(`POST /chat`); widget en web. Ver `docs/integrations/gemini.md`.
 
 ## Nested AGENTS
 

@@ -47,4 +47,4 @@ Validar fila a fila; transacción por lote de import; no fallar todo el archivo 
 
 **Ask first:** índices/schema, jobs async, storage de ficheros, provider de email.
 
-**Never:** lógica de UI aquí; escribir en DB desde el LLM (Fase 2 = read tools).
+**Never:** lógica de UI aquí; escribir en DB desde el LLM (El Frutero = read tools only).

@@ -4,7 +4,7 @@
 
 Demo de ecommerce de frutería para portfolio y demos con clientes.
 
-Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2 (planificada): asistente LLM+RAG de solo lectura.
+Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es una **plantilla reutilizable** de e-commerce de productos frescos: venta por unidad y por peso, lotes con caducidad (FIFO), import CSV y admin de pedidos. Fase 2: asistente **El Frutero** (LLM Gemini free + RAG en Postgres, solo lectura).
 
 **Demo pública:** [https://marcosyergagomez.com/efruit](https://marcosyergagomez.com/efruit) (catálogo con seed de 50 productos). Admin → Emails muestra la confirmación mock.
 
@@ -24,7 +24,8 @@ Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es
 - Pago simulado → pedido `PAID`, confirmación con `orderNumber` + token
 - Admin: CRUD productos, import CSV, fulfillment (estado + ajuste de peso)
 - Email mock in-memory tras checkout (`GET /admin/emails`)
-- CI verde: typecheck, unit, integración API con Postgres real
+- **El Frutero**: chat flotante con RAG + tools (precios/stock/entrega; pedidos según rol)
+- CI verde: typecheck, unit, integración API con Postgres real (pgvector)
 
 ## Stack
 
@@ -32,7 +33,8 @@ Tienda online de ejemplo con catálogo, carrito y compra simulada. El dominio es
 | --- | --- |
 | Storefront / admin | Next.js App Router, TypeScript, Tailwind |
 | API | Hono, servicios de dominio, Zod en el borde |
-| Datos | Prisma + PostgreSQL |
+| Datos | Prisma + PostgreSQL (`pgvector` para RAG) |
+| IA (Fase 2) | Gemini free (`GEMINI_API_KEY`) + tools read-only en API |
 | Contratos | `@e-fruit/shared` (schemas / enums) |
 | Monorepo | pnpm workspaces |
 
@@ -49,7 +51,7 @@ Flujo feliz: **catálogo → cesta (`x-guest-key`) → checkout simulado → ped
 
 ## Estado
 
-Fase 1C en curso: seed (50 frutas + fotos Unsplash), auth demo, rate limit, smoke Playwright local, CI con Postgres + tests de integración. Deploy público pendiente.
+Fase 1C + Fase 2 (El Frutero): tienda demo estable + chat LLM/RAG de solo lectura. Demo pública en producción; configurar `GEMINI_API_KEY` en el VPS para activar el asistente.
 
 ## Setup local
 
@@ -62,8 +64,11 @@ cp .env.example .env
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
+# Opcional Fase 2: GEMINI_API_KEY en .env, luego pnpm db:rag-ingest
 pnpm dev
 ```
+
+Chat **El Frutero**: widget abajo a la derecha. Sin `GEMINI_API_KEY` la tienda funciona; el chat responde error de configuración (ver [docs/integrations/gemini.md](docs/integrations/gemini.md)).
 
 ## URLs demo (local)
 
@@ -115,7 +120,8 @@ CI (GitHub Actions): job `checks` (Postgres → migrate → typecheck/lint → u
 
 - [Guía de proyecto y fases](docs/PROJECT.md)
 - [Hoja de catálogo CSV](docs/catalog-sheet.md)
-- [Integraciones](docs/integrations/) — PostgreSQL, Unsplash, email mock, deploy
+- [Integraciones](docs/integrations/) — PostgreSQL, Unsplash, email mock, Gemini, deploy
+- [SLA entrega (RAG)](docs/ai/delivery-sla.md)
 - [AGENTS.md](AGENTS.md) · [API](apps/api/AGENTS.md) · [Web](apps/web/AGENTS.md)
 
 ## Autor

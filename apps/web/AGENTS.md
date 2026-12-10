@@ -42,4 +42,4 @@ Sin reglas de inventario/precios duplicadas: mostrar lo que devuelve el backend.
 
 **Ask first:** librerías UI grandes, estado global nuevo.
 
-**Never:** recalcular totales de forma que puedan divergir del API; exponer tools de admin a rutas públicas; llamar a OpenAI desde el browser (Fase 2 vía API).
+**Never:** recalcular totales de forma que puedan divergir del API; exponer tools de admin a rutas públicas; llamar a Gemini/OpenAI desde el browser (El Frutero vía `POST /chat` en API).
