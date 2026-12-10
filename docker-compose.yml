@@ -4,7 +4,7 @@
 
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -40,6 +40,7 @@ services:
       API_CORS_ORIGIN: http://localhost:3000
       AUTH_SECRET: docker-compose-demo-secret-change-me
       DEMO_ADMIN_TOKEN: demo-admin
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       NODE_ENV: production
     ports:
       - '4000:4000'

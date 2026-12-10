@@ -6,7 +6,7 @@ name: efruit
 
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -48,6 +48,7 @@ services:
       API_CORS_ORIGIN: https://marcosyergagomez.com
       AUTH_SECRET: ${AUTH_SECRET}
       DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       NODE_ENV: production
     depends_on:
       migrate:

@@ -17,7 +17,7 @@ Prisma (`packages/db`) es la única capa de acceso; migraciones versionadas en `
 - Migraciones aplicadas mal o fuera de orden rompen demos locales/CI.
 - Credenciales en `.env` (no commitear); en CI se usan secretos efímeros del job.
 - Stock/reservas dependen de transacciones; fallos parciales sin rollback dejan datos inconsistentes (mitigado con `$transaction` en checkout).
-- Dependencia de versión: CI fija Postgres 16; local puede diferir.
+- Dependencia de versión: CI/local/prod usan `pgvector/pgvector:pg16` (Postgres 16 + extensión `vector` para RAG Fase 2); imagen `postgres:16` pura no incluye pgvector.
 
 ## Rollback
 

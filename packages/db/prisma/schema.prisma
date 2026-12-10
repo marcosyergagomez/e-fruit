@@ -201,3 +201,25 @@ model CatalogImport {
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
 }
+
+enum DocumentChunkSource {
+  PRODUCT
+  DOC
+}
+
+/// RAG chunk for Phase 2 chat (Gemini embeddings, pgvector).
+model DocumentChunk {
+  id         String               @id @default(cuid())
+  sourceType DocumentChunkSource
+  sourceId   String
+  title      String
+  content    String
+  /// Gemini text-embedding-004 → 768 dims. Written via raw SQL.
+  embedding  Unsupported("vector")?
+  metadata   Json?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  @@unique([sourceType, sourceId])
+  @@index([sourceType])
+}
