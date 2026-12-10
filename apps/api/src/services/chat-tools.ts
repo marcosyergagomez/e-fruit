@@ -10,6 +10,7 @@ import { customerOrderService } from './customer-order-service.js';
 import { orderFulfillmentService } from './order-fulfillment-service.js';
 import { DocumentChunkSource, prisma } from '@e-fruit/db';
 import type { ChatActor } from './chat-actor.js';
+import { redactEmail, stripAccessToken } from './chat-pii.js';
 
 export const chatToolDeclarations: FunctionDeclaration[] = [
   {
@@ -106,6 +107,11 @@ export function toolDeclarationsForActor(actor: ChatActor): FunctionDeclaration[
   return declarationsForActor(actor);
 }
 
+/** Pure allowlist check for tests (no I/O). */
+export function isToolAllowedForActor(toolName: string, actor: ChatActor): boolean {
+  return declarationsForActor(actor).some((t) => t.name === toolName);
+}
+
 function asRecord(args: unknown): Record<string, unknown> {
   if (args && typeof args === 'object' && !Array.isArray(args)) {
     return args as Record<string, unknown>;
@@ -113,11 +119,36 @@ function asRecord(args: unknown): Record<string, unknown> {
   return {};
 }
 
+function sanitizeAdminOrder(order: {
+  id: string;
+  orderNumber: string;
+  accessToken?: string;
+  guestEmail: string | null;
+  userId: string | null;
+  status: string;
+  subtotalCents: number;
+  totalCents: number;
+  hasEstimatedPrices: boolean;
+  items: unknown;
+  payment: unknown;
+  createdAt: string;
+}) {
+  const safe = stripAccessToken(order);
+  return {
+    ...safe,
+    guestEmail: redactEmail(order.guestEmail),
+  };
+}
+
 export async function executeChatTool(
   name: string,
   rawArgs: unknown,
   actor: ChatActor,
 ): Promise<unknown> {
+  if (!isToolAllowedForActor(name, actor)) {
+    throw new ForbiddenError(`Tool not allowed for role ${actor.role}: ${name}`);
+  }
+
   const args = asRecord(rawArgs);
 
   switch (name) {
@@ -173,62 +204,48 @@ export async function executeChatTool(
       };
     }
     case 'list_my_orders': {
-      if (actor.role !== 'CUSTOMER' && actor.role !== 'ADMIN') {
-        throw new ForbiddenError('Sign in as customer to list your orders');
-      }
       if (!actor.userId) {
         throw new ForbiddenError('Customer user id required');
       }
-      return customerOrderService.listMine(
+      const listed = await customerOrderService.listMine(
         actor.userId,
         Number(args.page) || 1,
         Number(args.pageSize) || 10,
       );
+      return {
+        ...listed,
+        items: listed.items.map((o) => ({
+          ...o,
+          guestEmail: redactEmail(o.guestEmail),
+        })),
+      };
     }
     case 'get_my_order': {
-      if (actor.role !== 'CUSTOMER' && actor.role !== 'ADMIN') {
-        throw new ForbiddenError('Sign in as customer to view your order');
-      }
       if (!actor.userId) {
         throw new ForbiddenError('Customer user id required');
       }
-      return customerOrderService.getMineByOrderNumber(
+      const order = await customerOrderService.getMineByOrderNumber(
         actor.userId,
         String(args.orderNumber ?? ''),
       );
+      return { ...order, guestEmail: redactEmail(order.guestEmail) };
     }
     case 'admin_list_orders': {
-      if (actor.role !== 'ADMIN') throw new ForbiddenError('Admin role required');
-      return orderFulfillmentService.list({
+      const listed = await orderFulfillmentService.list({
         status: args.status ? String(args.status) : undefined,
         page: Number(args.page) || 1,
         pageSize: Math.min(Number(args.pageSize) || 10, 20),
       });
+      return {
+        ...listed,
+        items: listed.items.map((o) => sanitizeAdminOrder(o)),
+      };
     }
     case 'admin_get_order': {
-      if (actor.role !== 'ADMIN') throw new ForbiddenError('Admin role required');
       const order = await orderFulfillmentService.getById(String(args.id ?? ''));
-      // Do not expose accessToken to the LLM context
-      return {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        guestEmail: order.guestEmail,
-        userId: order.userId,
-        status: order.status,
-        subtotalCents: order.subtotalCents,
-        totalCents: order.totalCents,
-        hasEstimatedPrices: order.hasEstimatedPrices,
-        items: order.items,
-        payment: order.payment,
-        createdAt: order.createdAt,
-      };
+      return sanitizeAdminOrder(order);
     }
     default:
       throw new ForbiddenError(`Unknown or disallowed tool: ${name}`);
   }
-}
-
-/** Pure allowlist check for tests (no I/O). */
-export function isToolAllowedForActor(toolName: string, actor: ChatActor): boolean {
-  return declarationsForActor(actor).some((t) => t.name === toolName);
 }

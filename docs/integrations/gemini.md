@@ -23,8 +23,11 @@ Sin key, el endpoint de chat responde error tipado de servicio no configurado (l
 
 ## Riesgos
 
-- Cuotas free tier / rate limits de Google; mitigado con `createRateLimit` en `/chat`.
-- Alucinaciones de precio/stock: mitigado con tools de lectura y system prompt; no confiar solo en RAG para cifras en vivo.
+- Cuotas free tier / rate limits de Google; mitigado con `createRateLimit` en `/chat` + `CHAT_TIMEOUT_MS`.
+- Alucinaciones de precio/stock: mitigado con tools de lectura; RAG **no** indexa precio/stock.
+- `DEMO_ADMIN_TOKEN` **no** eleva `/chat` (solo sesión ADMIN real).
+- Tools admin redactan email y nunca envían `accessToken` al LLM.
+- Historial del cliente se marca untrusted (prompt-injection hardening).
 - Cambio de nombre de modelo por Google: override con `GEMINI_CHAT_MODEL`.
 - Extensión `vector` requiere imagen `pgvector/pgvector:pg16`.
 

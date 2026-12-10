@@ -129,6 +129,10 @@ export type Dictionary = {
   fruteroSend: string;
   fruteroClose: string;
   fruteroError: string;
+  fruteroStatusThinking: string;
+  fruteroStatusTools: string;
+  fruteroStatusAnswering: string;
+  fruteroCitations: string;
 };
 
 const es: Dictionary = {
@@ -233,6 +237,10 @@ const es: Dictionary = {
   fruteroSend: 'Enviar',
   fruteroClose: 'Cerrar chat',
   fruteroError: 'No pude responder ahora. Prueba de nuevo en un momento.',
+  fruteroStatusThinking: 'Pensando…',
+  fruteroStatusTools: 'Consultando catálogo…',
+  fruteroStatusAnswering: 'Redactando respuesta…',
+  fruteroCitations: 'Fuentes',
 };
 
 const en: Dictionary = {
@@ -337,6 +345,10 @@ const en: Dictionary = {
   fruteroSend: 'Send',
   fruteroClose: 'Close chat',
   fruteroError: 'I could not reply just now. Please try again shortly.',
+  fruteroStatusThinking: 'Thinking…',
+  fruteroStatusTools: 'Checking the catalog…',
+  fruteroStatusAnswering: 'Writing a reply…',
+  fruteroCitations: 'Sources',
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { es, en };

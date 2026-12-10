@@ -10,6 +10,7 @@ import { catalogImportRepository } from '../repositories/catalog-import-reposito
 import { categoryRepository } from '../repositories/category-repository.js';
 import { inventoryLotRepository } from '../repositories/inventory-lot-repository.js';
 import { productRepository } from '../repositories/product-repository.js';
+import { scheduleRagReindex } from './rag-schedule.js';
 
 export type CatalogImportRowError = {
   row: number;
@@ -180,6 +181,10 @@ export class CatalogImportService {
       errorRows,
       errorReport: errors,
     });
+
+    if (successRows > 0) {
+      scheduleRagReindex('catalog_import');
+    }
 
     return {
       importId: record.id,

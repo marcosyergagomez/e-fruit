@@ -6,13 +6,18 @@
 
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
-import { streamFruteroChat, type ChatStreamEvent } from '@/lib/api';
+import {
+  streamFruteroChat,
+  type ChatCitation,
+  type ChatStreamEvent,
+} from '@/lib/api';
 import { useLocale } from '@/components/locale-provider';
 
 type UiMessage = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  citations?: ChatCitation[];
 };
 
 export function FruteroChat() {
@@ -21,6 +26,7 @@ export function FruteroChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<'thinking' | 'tools' | 'answering' | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -29,11 +35,18 @@ export function FruteroChat() {
     if (!open) return;
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, open, busy]);
+  }, [messages, open, busy, status]);
 
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
+
+  function statusLabel(): string {
+    if (status === 'thinking') return t.fruteroStatusThinking;
+    if (status === 'tools') return t.fruteroStatusTools;
+    if (status === 'answering') return t.fruteroStatusAnswering;
+    return t.fruteroStatusThinking;
+  }
 
   async function send() {
     const text = input.trim();
@@ -48,6 +61,7 @@ export function FruteroChat() {
     setMessages(history);
     setInput('');
     setBusy(true);
+    setStatus('thinking');
 
     const assistantId = `a-${Date.now()}`;
     setMessages((prev) => [...prev, { id: assistantId, role: 'assistant', content: '' }]);
@@ -60,7 +74,15 @@ export function FruteroChat() {
       await streamFruteroChat(
         history.map((m) => ({ role: m.role, content: m.content })),
         (event: ChatStreamEvent) => {
-          if (event.type === 'token') {
+          if (event.type === 'status') {
+            setStatus(event.status);
+          } else if (event.type === 'citations') {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, citations: event.items } : m,
+              ),
+            );
+          } else if (event.type === 'token') {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId ? { ...m, content: m.content + event.text } : m,
@@ -87,6 +109,7 @@ export function FruteroChat() {
       );
     } finally {
       setBusy(false);
+      setStatus(null);
     }
   }
 
@@ -126,15 +149,27 @@ export function FruteroChat() {
               <p className="text-[color:var(--muted)]">{t.fruteroWelcome}</p>
             ) : null}
             {messages.map((m) => (
-              <div
-                key={m.id}
-                className={
-                  m.role === 'user'
-                    ? 'ml-8 rounded-xl bg-[color:var(--accent)]/15 px-3 py-2 text-[color:var(--foreground)]'
-                    : 'mr-4 rounded-xl bg-white/80 px-3 py-2 text-[color:var(--foreground)] ring-1 ring-[color:var(--foreground)]/8'
-                }
-              >
-                {m.content || (busy && m.role === 'assistant' ? '…' : '')}
+              <div key={m.id} className="space-y-1">
+                <div
+                  className={
+                    m.role === 'user'
+                      ? 'ml-8 rounded-xl bg-[color:var(--accent)]/15 px-3 py-2 text-[color:var(--foreground)]'
+                      : 'mr-4 rounded-xl bg-white/80 px-3 py-2 text-[color:var(--foreground)] ring-1 ring-[color:var(--foreground)]/8'
+                  }
+                >
+                  {m.content ||
+                    (busy && m.role === 'assistant' ? (
+                      <span className="text-[color:var(--muted)]">{statusLabel()}</span>
+                    ) : (
+                      ''
+                    ))}
+                </div>
+                {m.citations?.length ? (
+                  <p className="mr-4 text-[11px] text-[color:var(--muted)]">
+                    {t.fruteroCitations}:{' '}
+                    {m.citations.map((c) => c.title).join(' · ')}
+                  </p>
+                ) : null}
               </div>
             ))}
           </div>

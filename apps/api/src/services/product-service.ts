@@ -14,6 +14,7 @@ import {
 } from '../repositories/product-repository.js';
 import { categoryRepository } from '../repositories/category-repository.js';
 import { getSellableQty } from './inventory-service.js';
+import { scheduleRagReindex } from './rag-schedule.js';
 
 export type ProductDto = {
   id: string;
@@ -216,7 +217,11 @@ export class ProductService {
         : {}),
     });
 
-    return this.getById(created.id);
+    const dto = await this.getById(created.id);
+    if (dto.status === ProductStatus.PUBLISHED) {
+      scheduleRagReindex('product_create');
+    }
+    return dto;
   }
 
   async update(id: string, raw: unknown): Promise<ProductDto> {
@@ -267,7 +272,9 @@ export class ProductService {
         : {}),
     });
 
-    return this.getById(id);
+    const dto = await this.getById(id);
+    scheduleRagReindex('product_update');
+    return dto;
   }
 }
 

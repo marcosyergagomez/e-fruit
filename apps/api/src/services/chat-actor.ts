@@ -1,6 +1,7 @@
 /**
- * Resolve chat caller from optional Bearer session / demo admin token.
- * Callers: routes/chat.ts. Roles: GUEST | CUSTOMER | ADMIN.
+ * Resolve chat caller from optional Bearer session.
+ * DEMO_ADMIN_TOKEN is NEVER accepted on /chat (prevents public demo privilege escalation).
+ * Callers: routes/chat.ts. Roles: GUEST | CUSTOMER | ADMIN (real session only).
  */
 import { UserRole } from '@e-fruit/shared';
 import { prisma } from '@e-fruit/db';
@@ -14,15 +15,6 @@ export type ChatActor = {
   email: string | null;
 };
 
-function resolveDemoAdminToken(): string {
-  const configured = process.env.DEMO_ADMIN_TOKEN?.trim();
-  if (configured) return configured;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('DEMO_ADMIN_TOKEN is required in production');
-  }
-  return 'demo-admin';
-}
-
 export async function resolveChatActor(
   authorizationHeader: string | undefined,
 ): Promise<ChatActor> {
@@ -31,12 +23,9 @@ export async function resolveChatActor(
     return { role: 'GUEST', userId: null, email: null };
   }
 
-  if (token === resolveDemoAdminToken()) {
-    return { role: 'ADMIN', userId: null, email: null };
-  }
-
   const session = verifySessionToken(token);
   if (!session) {
+    // Invalid / expired / shared DEMO_ADMIN_TOKEN → guest (no silent admin)
     return { role: 'GUEST', userId: null, email: null };
   }
 

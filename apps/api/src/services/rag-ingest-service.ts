@@ -9,7 +9,6 @@ import {
   prisma,
   type Prisma,
 } from '@e-fruit/db';
-import { getSellableQty } from './inventory-service.js';
 import { resolveDeliverySlaPath } from './rag-paths.js';
 import { embedText, toPgVectorLiteral } from '../lib/gemini.js';
 
@@ -19,6 +18,7 @@ export type RagIngestResult = {
   skippedEmbeddings: boolean;
 };
 
+/** Stable catalog text only — never price/stock (those come from live tools). */
 function productChunkContent(product: {
   sku: string;
   name: string;
@@ -28,25 +28,15 @@ function productChunkContent(product: {
   descriptionEn: string | null;
   saleMode: string;
   unitLabel: string;
-  priceCents: number;
   status: string;
   category: { name: string; nameEn: string | null; slug: string } | null;
-  lots: Array<{
-    id: string;
-    quantity: number;
-    reservedQuantity: number;
-    expiresAt: Date | null;
-  }>;
 }): string {
-  const sellable = getSellableQty(product.lots);
   const lines = [
     `Product: ${product.name}`,
     product.nameEn ? `Name (EN): ${product.nameEn}` : null,
     `SKU: ${product.sku}`,
     `Slug: ${product.slug}`,
     `Sale mode: ${product.saleMode} (${product.unitLabel})`,
-    `Price: ${(product.priceCents / 100).toFixed(2)} EUR`,
-    `Sellable stock: ${sellable}`,
     `Status: ${product.status}`,
     product.category
       ? `Category: ${product.category.name}${product.category.nameEn ? ` / ${product.category.nameEn}` : ''} (${product.category.slug})`
@@ -115,7 +105,7 @@ export class RagIngestService {
 
     const products = await prisma.product.findMany({
       where: { status: ProductStatus.PUBLISHED },
-      include: { category: true, lots: true },
+      include: { category: true },
     });
 
     for (const product of products) {
@@ -129,7 +119,6 @@ export class RagIngestService {
         metadata: {
           sku: product.sku,
           slug: product.slug,
-          priceCents: product.priceCents,
           saleMode: product.saleMode,
         },
         embedding,

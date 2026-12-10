@@ -340,7 +340,15 @@ export const api = {
     apiFetch<{ items: MockEmailDto[] }>(`/admin/emails?limit=${limit}`, { admin: true }),
 };
 
+export type ChatCitation = {
+  title: string;
+  sourceType: string;
+  sourceId: string;
+};
+
 export type ChatStreamEvent =
+  | { type: 'status'; status: 'thinking' | 'tools' | 'answering' }
+  | { type: 'citations'; items: ChatCitation[] }
   | { type: 'token'; text: string }
   | { type: 'done' }
   | { type: 'error'; message: string; code?: string };

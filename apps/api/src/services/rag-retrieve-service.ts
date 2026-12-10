@@ -77,12 +77,13 @@ export class RagRetrieveService {
       }));
     }
 
-    // Last resort: delivery doc + a few products by recency
-    const fallback = await prisma.documentChunk.findMany({
+    // Prefer delivery policy over random catalog noise when query has no lexical match.
+    const delivery = await prisma.documentChunk.findMany({
+      where: { sourceType: 'DOC' },
       take: limit,
       orderBy: { updatedAt: 'desc' },
     });
-    return fallback.map((row) => ({
+    return delivery.map((row) => ({
       id: row.id,
       sourceType: row.sourceType,
       sourceId: row.sourceId,
