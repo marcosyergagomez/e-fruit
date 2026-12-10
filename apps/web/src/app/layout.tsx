@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Fraunces, Source_Sans_3 } from 'next/font/google';
 import { CartProvider } from '@/components/cart-provider';
+import { FruteroChat } from '@/components/frutero-chat';
 import { LocaleProvider } from '@/components/locale-provider';
 import './globals.css';
 
@@ -28,7 +29,10 @@ export default function RootLayout({
     <html lang="es">
       <body className={`${display.variable} ${sans.variable} antialiased`}>
         <LocaleProvider>
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            {children}
+            <FruteroChat />
+          </CartProvider>
         </LocaleProvider>
       </body>
     </html>

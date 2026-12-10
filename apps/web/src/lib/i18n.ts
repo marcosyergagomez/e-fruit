@@ -122,6 +122,13 @@ export type Dictionary = {
   errCatalogLoad: string;
   errEnterEmail: string;
   errInvalidEmail: string;
+  fruteroName: string;
+  fruteroSubtitle: string;
+  fruteroWelcome: string;
+  fruteroPlaceholder: string;
+  fruteroSend: string;
+  fruteroClose: string;
+  fruteroError: string;
 };
 
 const es: Dictionary = {
@@ -218,6 +225,14 @@ const es: Dictionary = {
   errCatalogLoad: 'No se pudo cargar el catálogo',
   errEnterEmail: 'Introduce un email para el pedido invitado',
   errInvalidEmail: 'Introduce un email válido',
+  fruteroName: 'El Frutero',
+  fruteroSubtitle: 'Pregunta por precios, stock o entrega',
+  fruteroWelcome:
+    '¡Hola! Soy El Frutero. Pregúntame por fruta, precios, stock o plazos de entrega. Solo informo; no creo pedidos.',
+  fruteroPlaceholder: '¿Qué fruta buscas?',
+  fruteroSend: 'Enviar',
+  fruteroClose: 'Cerrar chat',
+  fruteroError: 'No pude responder ahora. Prueba de nuevo en un momento.',
 };
 
 const en: Dictionary = {
@@ -314,6 +329,14 @@ const en: Dictionary = {
   errCatalogLoad: 'Could not load the catalog',
   errEnterEmail: 'Enter an email for the guest order',
   errInvalidEmail: 'Enter a valid email',
+  fruteroName: 'El Frutero',
+  fruteroSubtitle: 'Ask about prices, stock, or delivery',
+  fruteroWelcome:
+    'Hi! I am El Frutero. Ask me about fruit, prices, stock, or delivery windows. I only inform — I never place orders.',
+  fruteroPlaceholder: 'What fruit are you looking for?',
+  fruteroSend: 'Send',
+  fruteroClose: 'Close chat',
+  fruteroError: 'I could not reply just now. Please try again shortly.',
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { es, en };

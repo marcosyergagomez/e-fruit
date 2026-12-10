@@ -339,3 +339,69 @@ export const api = {
   adminListEmails: (limit = 50) =>
     apiFetch<{ items: MockEmailDto[] }>(`/admin/emails?limit=${limit}`, { admin: true }),
 };
+
+export type ChatStreamEvent =
+  | { type: 'token'; text: string }
+  | { type: 'done' }
+  | { type: 'error'; message: string; code?: string };
+
+/** SSE client for El Frutero. Sends session Bearer when present. */
+export async function streamFruteroChat(
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>,
+  onEvent: (event: ChatStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    Accept: 'text/event-stream',
+  });
+  const sessionToken = getSessionToken();
+  if (sessionToken) {
+    headers.set('Authorization', `Bearer ${sessionToken}`);
+  }
+
+  const res = await fetch(`${API_URL}/chat`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ messages }),
+    signal,
+    cache: 'no-store',
+  });
+
+  if (!res.ok || !res.body) {
+    let message = `API ${res.status}`;
+    try {
+      const payload = (await res.json()) as { error?: { message?: string } };
+      if (payload.error?.message) message = payload.error.message;
+    } catch {
+      // ignore
+    }
+    throw new Error(message);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const parts = buffer.split('\n\n');
+    buffer = parts.pop() ?? '';
+    for (const part of parts) {
+      const line = part
+        .split('\n')
+        .map((l) => l.trim())
+        .find((l) => l.startsWith('data:'));
+      if (!line) continue;
+      const raw = line.slice(5).trim();
+      if (!raw) continue;
+      try {
+        onEvent(JSON.parse(raw) as ChatStreamEvent);
+      } catch {
+        // ignore malformed chunks
+      }
+    }
+  }
+}
