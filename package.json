@@ -13,6 +13,7 @@
     "db:generate": "pnpm --filter @e-fruit/db generate",
     "db:migrate": "pnpm --filter @e-fruit/db migrate",
     "db:seed": "pnpm --filter @e-fruit/db seed",
+    "db:rag-ingest": "pnpm --filter @e-fruit/api rag-ingest",
     "db:studio": "pnpm --filter @e-fruit/db studio",
     "format": "prettier --write ."
   },
