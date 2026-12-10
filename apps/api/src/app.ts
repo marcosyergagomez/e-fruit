@@ -5,9 +5,11 @@ import { adminCatalogRoutes } from './routes/admin/catalog.js';
 import { adminEmailRoutes } from './routes/admin/emails.js';
 import { adminOrderRoutes } from './routes/admin/orders.js';
 import { adminProductRoutes } from './routes/admin/products.js';
+import { adminRagRoutes } from './routes/admin/rag.js';
 import { authRoutes } from './routes/auth.js';
 import { cartRoutes } from './routes/cart.js';
 import { categoryRoutes } from './routes/categories.js';
+import { chatRoutes } from './routes/chat.js';
 import { checkoutRoutes } from './routes/checkout.js';
 import { healthRoutes } from './routes/health.js';
 import { orderRoutes } from './routes/orders.js';
@@ -42,16 +44,18 @@ export function createApp() {
   app.route('/cart', cartRoutes);
   app.route('/checkout', checkoutRoutes);
   app.route('/orders', orderRoutes);
+  app.route('/chat', chatRoutes);
   app.route('/admin/products', adminProductRoutes);
   app.route('/admin/catalog', adminCatalogRoutes);
   app.route('/admin/orders', adminOrderRoutes);
   app.route('/admin/emails', adminEmailRoutes);
+  app.route('/admin/rag', adminRagRoutes);
 
   app.get('/', (c) =>
     c.json({
       name: 'e-fruit-api',
       version: '0.1.0',
-      phase: '1C',
+      phase: '2',
     }),
   );
 

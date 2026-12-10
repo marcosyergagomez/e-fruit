@@ -112,6 +112,34 @@ export class OrderRepository {
     });
   }
 
+  async findManyByUserId(
+    userId: string,
+    filters: { skip: number; take: number },
+  ): Promise<{ items: OrderWithDetails[]; total: number }> {
+    const where: Prisma.OrderWhereInput = { userId };
+    const [items, total] = await Promise.all([
+      prisma.order.findMany({
+        where,
+        include: { items: true, payment: true },
+        orderBy: { createdAt: 'desc' },
+        skip: filters.skip,
+        take: filters.take,
+      }),
+      prisma.order.count({ where }),
+    ]);
+    return { items, total };
+  }
+
+  async findByOrderNumberForUser(
+    orderNumber: string,
+    userId: string,
+  ): Promise<OrderWithDetails | null> {
+    return prisma.order.findFirst({
+      where: { orderNumber, userId },
+      include: { items: true, payment: true },
+    });
+  }
+
   async findMany(filters: {
     status?: Order['status'] | string;
     skip: number;

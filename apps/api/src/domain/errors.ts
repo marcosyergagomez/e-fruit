@@ -4,7 +4,8 @@ export type AppErrorCode =
   | 'CONFLICT'
   | 'INSUFFICIENT_STOCK'
   | 'UNAUTHORIZED'
-  | 'FORBIDDEN';
+  | 'FORBIDDEN'
+  | 'SERVICE_UNAVAILABLE';
 
 export class AppError extends Error {
   readonly code: AppErrorCode;
@@ -59,5 +60,12 @@ export class ForbiddenError extends AppError {
   constructor(message = 'Forbidden', details?: unknown) {
     super('FORBIDDEN', message, 403, details);
     this.name = 'ForbiddenError';
+  }
+}
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message = 'Service unavailable', details?: unknown) {
+    super('SERVICE_UNAVAILABLE', message, 503, details);
+    this.name = 'ServiceUnavailableError';
   }
 }

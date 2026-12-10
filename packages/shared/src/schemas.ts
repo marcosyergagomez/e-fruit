@@ -154,6 +154,15 @@ export const orderListQuerySchema = z.object({
   pageSize: z.coerce.number().int().positive().max(100).default(20),
 });
 
+export const chatMessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().min(1).max(8000),
+});
+
+export const chatRequestSchema = z.object({
+  messages: z.array(chatMessageSchema).min(1).max(40),
+});
+
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
@@ -165,3 +174,5 @@ export type LoginBody = z.infer<typeof loginBodySchema>;
 export type OrderStatusUpdateInput = z.infer<typeof orderStatusUpdateSchema>;
 export type WeightAdjustInput = z.infer<typeof weightAdjustSchema>;
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+export type ChatRequest = z.infer<typeof chatRequestSchema>;
